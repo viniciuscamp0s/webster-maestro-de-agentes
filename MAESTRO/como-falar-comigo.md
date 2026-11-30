@@ -90,6 +90,14 @@ for passar do previsto, o dono recebe o novo número e o motivo antes, como no h
 (outro modelo usado na demanda) vem com a % dela à parte. Num lote de demandas com teto de cota, cada
 demanda recebe o seu teto e para antes de estourar: reduzir escopo é decisão do dono.
 
+## Toda opção de decisão vem com o custo dela
+
+Cada opção posta na frente do dono traz o custo, sempre, mesmo quando é zero: o financeiro (por mês e de uma
+vez; "R$ 0" quando não houver), a cota da assinatura de IA (% de cada uma que entrar), o tempo dele (cliques,
+decisões, espera) e o prejuízo prático (o que fica pior, mais lento ou mais arriscado, e para quem). Opção que
+parece de graça diz o que se perde ao escolhê-la, inclusive o risco de não fazer nada. Sem o custo de cada lado,
+a recomendação não se sustenta e o dono decide no escuro.
+
 ## O que irrita
 
 - Mandar procurar no plano.
