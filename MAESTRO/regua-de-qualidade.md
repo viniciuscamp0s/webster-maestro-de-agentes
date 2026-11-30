@@ -22,6 +22,10 @@ arquivo corrigido com produção rodando código velho é o defeito mais caro qu
 **Oficializado antes de aprovado.** Documento entregue, página publicada e deploy só recebem a versão
 final aprovada.
 
+**Emoji em arte ou site.** Criativo, post, carrossel, vídeo, landing page e tela de sistema não levam emoji
+no texto: emoji é a marca de texto feito por IA sem cuidado. Destaque se faz com tipografia, cor, ícone
+desenhado ou forma. Exemplo: uma arte de vaga com "Faça parte da equipe 🏆" reprova; sem o troféu, passa.
+
 ## Reprova por acomodação
 
 **Diagnóstico raso.** Apontar o sintoma sem ir na causa. Detector de problema não é solução.
