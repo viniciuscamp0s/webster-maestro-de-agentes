@@ -87,7 +87,11 @@ O resto (seu computador, suas ferramentas e seus projetos) eu já preenchi sozin
    do trabalho muda no meio, diz na hora ("troque para X com /model") ou abre a sessão nova no modelo certo
    e fecha a atual com resumo de passagem.
 6. **Abre ele mesmo as sessões**, pela fila do vigia (abaixo) ou direto pelo Orca. A aba leva o nome da
-   tarefa.
+   tarefa. **Com mais de uma máquina, a sessão abre sempre na que tem mais folga** (memória livre medida
+   agora), nunca na máquina onde o Maestro está só por estar lá; e etapa já começada muda de máquina quando
+   a dona fica sem folga, cai ou vai sair: ela salva o trabalho num ramo publicado, grava o ponto de parada
+   e a outra continua dali. Nunca duas máquinas na mesma etapa, e nunca gravar estado incompleto de uma
+   etapa que é da outra máquina.
 7. **Escreve o prompt da sessão completo e fechado:** o que ler primeiro, o critério de pronto, onde está
    cada insumo, o que não fazer, como commitar (só os próprios arquivos), onde gravar o estado e que a
    mensagem final se entende sozinha. Todo prompt diz que trabalho pesado roda pela trava.
