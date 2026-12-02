@@ -22,6 +22,8 @@ cópia; quando precisa mudar, muda-se num lugar só.
 3. A mesma regra em dois lugares é defeito a corrigir na hora, mesmo que as duas cópias concordem hoje.
 4. Apontar para um arquivo é afirmar que a regra está lá: conferir que está.
 5. Regra aposentada morre em todos os lugares: caçar todas as cópias.
+6. Regra nova que contradiz uma antiga edita a antiga no mesmo commit, nunca convive com ela. E o dono vê a troca
+   na mesma resposta: o arquivo, a regra antiga (trecho exato) e a nova que a substitui.
 
 **Exemplo:** uma lista de clientes copiada em três scripts. Um cliente sai, dois scripts são atualizados
 e o terceiro segue mandando relatório para quem já cancelou.
