@@ -23,6 +23,7 @@ parou.
 | `MAESTRO/projetos.md` | Seus projetos, onde mora o código e os comandos de teste e build: o Maestro preenche sozinho |
 | `DIARIO.md` | Estado atual e diário de decisões |
 | `ferramentas/vigia.mjs` | O vigia (retoma sessões, fecha as abas do que terminou) |
+| `ferramentas/conferir-390.mjs` | Confere a tela a 390 e 1440 px, claro e escuro, sem IA: acusa rolagem horizontal, texto cortado, alvo de toque menor que 44 px e número partido, e salva os prints |
 | `ferramentas/trava.sh` | Um trabalho pesado por vez na máquina (testes, build, publicação) |
 | `ferramentas/abridor.mjs` | O único arquivo que depende do Orca |
 | `ferramentas/publicar.mjs`, `ferramentas/varredura.mjs` | Publicar no GitHub sem vazar dado privado (varredura sem IA + gancho de push) |

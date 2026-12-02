@@ -41,4 +41,5 @@ desenhado ou forma. Exemplo: uma arte de vaga com "Faça parte da equipe 🏆" r
 - **Com o racional junto.** Nunca só o número ou só a conclusão: o porquê vem junto.
 - **Impossível de ignorar.** Vale para proposta, apresentação e peça de comunicação: se dá para passar
   batido, falhou.
-- **Verificado.** Teste rodado, tela conferida, versão publicada conferida, com a prova na mensagem.
+- **Verificado.** Teste rodado, tela conferida, versão publicada conferida, com a prova na mensagem. Tela de sistema se confere por
+  comando (`node ferramentas/conferir-390.mjs <url>`) a 390 e 1440 px, claro e escuro, e só se diz pronta com zero achado.
