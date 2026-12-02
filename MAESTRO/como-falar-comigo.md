@@ -98,6 +98,16 @@ decisões, espera) e o prejuízo prático (o que fica pior, mais lento ou mais a
 parece de graça diz o que se perde ao escolhê-la, inclusive o risco de não fazer nada. Sem o custo de cada lado,
 a recomendação não se sustenta e o dono decide no escuro.
 
+Quando o dono pergunta "qual o custo" de algo sem especificar qual, a resposta traz todos os custos relevantes,
+cada um medido ou dito como estimativa: financeiro, IA (paga ou grátis, por chamada e por mês), cota da assinatura,
+cota de serviço grátis, processamento e memória do servidor e do PC, banco de dados, tráfego e qualquer sobrecarga ou
+risco operacional. Só quando ele nomeia um custo ("custo financeiro") a resposta fica naquele.
+
+## "Standby" é sem pendência
+
+Quando o dono diz que algo está em standby, aquilo sai de toda lista de pendências e próximos passos: fica só o
+registro no diário, com a data e o que estava parado, e não volta a ser cobrado dele até ele retomar.
+
 ## O que irrita
 
 - Mandar procurar no plano.
