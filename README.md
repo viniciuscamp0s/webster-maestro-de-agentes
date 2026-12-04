@@ -31,6 +31,7 @@ parou.
 | `ferramentas/filas/`, `ferramentas/prompts/` | Filas de trabalho e prompts (com exemplos) |
 | `ferramentas/instalar/` | Instaladores do vigia: Windows (Agendador de Tarefas) e Mac (launchd) |
 | `.claude/skills/route/` | Skill `/route` (opcional): o Claude planeja e revisa, o GPT (Codex) escreve o código |
+| `.claude/skills/gpt-image2-ratos/` | Skill de imagem (opcional): o gpt-image-2 gera a imagem na sua assinatura do ChatGPT, sem chave de API |
 
 ## Requisitos
 
@@ -43,14 +44,13 @@ parou.
 
 ## Instalação, passo a passo
 
-1. **Aceite o convite** do repositório que chegou no seu e-mail do GitHub (botão "View invitation" e
-   depois "Accept invitation").
+1. **O repositório é público:** não precisa de convite nem de conta especial no GitHub.
 2. **Escolha a pasta-mãe** onde vão morar os seus projetos (exemplo: `Documentos/Maestro`). O Maestro vale
    para toda sessão aberta nela e nas subpastas.
 3. **Clone o repositório nessa pasta.** Abra o terminal (no Windows, o Git Bash; no Mac, o Terminal) e rode:
 
    ```
-   git clone https://github.com/<dono-do-repositorio>/webster-maestro-de-agentes.git Maestro
+   git clone https://github.com/viniciuscamp0s/webster-maestro-de-agentes.git Maestro
    cd Maestro
    ```
 
@@ -98,6 +98,26 @@ ChatGPT, e a do Claude fica com o plano e a revisão.
 
 Serve para implementação com escopo claro (uma validação, uma rota, um conjunto de testes). Discussão de
 arquitetura e tarefa vaga ficam com o Claude.
+
+## Skill gpt-image2-ratos: o GPT gerando imagem na sua assinatura do ChatGPT (opcional)
+
+Com ela, o Claude escreve o prompt e gera a imagem no **gpt-image-2**, usando o login da sua assinatura do
+ChatGPT (Plus, Pro, Business ou superior): **sem chave de API e sem custo por imagem**, só o limite do plano.
+Skill original de duduesh (github.com/duduesh), com as correções que testamos em produção no topo do `SKILL.md`.
+
+1. Tenha o **Node.js 20+** e o **Python 3.9+** instalados (`node --version`, `python --version`).
+2. Faça o login do Codex com a conta do ChatGPT, uma vez (abre o navegador):
+   ```
+   npx @openai/codex login
+   ```
+   Se você já instalou o Codex para a skill /route, o mesmo login serve. O token fica em `~/.codex/auth.json`.
+3. Pronto. A skill já vem neste repositório (`.claude/skills/gpt-image2-ratos/`). Para usar em qualquer pasta
+   da máquina, copie a pasta para `~/.claude/skills/gpt-image2-ratos/`.
+4. Para usar, numa sessão do Claude Code: "gere uma imagem de ..." ou `/gpt-image2-ratos <o que você quer>`.
+   Na primeira vez ele confere o login e pergunta o estilo.
+
+Bom saber: cada imagem leva de 40 s a 2 min; gere **uma por vez** (em paralelo dá erro); peça **uma prova antes
+do lote** e só gere o resto depois de aprovar. Se o proxy não subir com "HTTP 401", refaça o `npx @openai/codex login`.
 
 ## O que funciona no Orca e no VS Code
 
