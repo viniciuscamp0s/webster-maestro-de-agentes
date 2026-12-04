@@ -26,6 +26,7 @@ parou.
 | `ferramentas/conferir-390.mjs` | Confere a tela a 390 e 1440 px, claro e escuro, sem IA: acusa rolagem horizontal, texto cortado, alvo de toque menor que 44 px e número partido, e salva os prints |
 | `ferramentas/trava.sh` | Um trabalho pesado por vez na máquina (testes, build, publicação) |
 | `ferramentas/abridor.mjs` | O único arquivo que depende do Orca |
+| `ferramentas/ganchos/retomada-cara.mjs`, `ferramentas/trocar-sessao-orca.mjs` | Gancho que protege a cota: sessão grande parada há mais de 1 h não é acordada, é trocada por uma nova com o resumo (registrado em `.claude/settings.json`) |
 | `ferramentas/publicar.mjs`, `ferramentas/varredura.mjs` | Publicar no GitHub sem vazar dado privado (varredura sem IA + gancho de push) |
 | `ferramentas/filas/`, `ferramentas/prompts/` | Filas de trabalho e prompts (com exemplos) |
 | `ferramentas/instalar/` | Instaladores do vigia: Windows (Agendador de Tarefas) e Mac (launchd) |
@@ -110,9 +111,20 @@ arquitetura e tarefa vaga ficam com o Claude.
 | Aceita a tela "confia nesta pasta?" sozinho | Sim | Não: abra cada pasta de projeto uma vez com `claude` e aceite |
 | Fecha a aba quando a etapa termina | Sim | Não se aplica |
 | Trava de trabalho pesado | Sim | Sim |
+| Sessão grande parada mais de 1 h | Troca sozinha por uma nova com o resumo | Aviso com o resumo pronto |
 
 Tudo que depende do Orca mora em `ferramentas/abridor.mjs`. Para usar outra ferramenta de abas no lugar
-dele, é esse o único arquivo a mudar.
+dele, é esse o único arquivo a mudar (a troca de sessão do chat, `ferramentas/trocar-sessao-orca.mjs`, só
+roda dentro do Orca e usa o executável que o abridor acha).
+
+**Sessão grande parada mais de 1 h.** Depois de 1 h sem resposta o cache do Claude vence, e a mensagem seguinte
+reescreve o contexto inteiro na cota da assinatura. O gancho `ferramentas/ganchos/retomada-cara.mjs` (já ligado
+em `.claude/settings.json`, sem IA e sem custo) age quando a sessão tem 200 mil tokens ou mais de contexto e não foi
+compactada. No Orca, abre um chat novo na mesma pasta e no mesmo modelo com um resumo (em `estado/retomadas/`) e a sua
+mensagem, e fecha o antigo. Fora do Orca, segura a mensagem e mostra as duas saídas: enviar qualquer texto em 15 min
+para seguir ali mesmo (a mensagem volta junto), ou abrir sessão nova e colar a linha que manda ler o resumo.
+Para valer em qualquer pasta, copie o bloco `hooks` de `.claude/settings.json` para o `~/.claude/settings.json`,
+trocando `$CLAUDE_PROJECT_DIR` pelo caminho da pasta do Maestro.
 
 ## Como o Maestro trabalha com você
 

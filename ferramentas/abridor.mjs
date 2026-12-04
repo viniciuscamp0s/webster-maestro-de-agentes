@@ -12,12 +12,26 @@ import os from 'node:os';
 import path from 'node:path';
 import { MAC, WINDOWS, normal, rodar } from './sistema.mjs';
 
-function acharOrca(config) {
+export function acharOrca(config) {
   if (config.orca?.executavel) return config.orca.executavel;
   const candidatos = WINDOWS
     ? [path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Programs', 'orca', 'resources', 'bin', 'orca.exe')]
     : ['/Applications/Orca.app/Contents/Resources/bin/orca', path.join(os.homedir(), 'Applications', 'Orca.app', 'Contents', 'Resources', 'bin', 'orca'), '/opt/homebrew/bin/orca', '/usr/local/bin/orca'];
   return candidatos.find((c) => fs.existsSync(c)) ?? 'orca';
+}
+
+// Cliente interno do Orca (RuntimeClient), usado só pela troca de sessão (trocar-sessao-orca.mjs): fica na pasta
+// de recursos do app, dois níveis acima do executável. Windows: <orca>/resources/bin/orca.exe. Mac:
+// Orca.app/Contents/Resources/bin/orca (o executável do Homebrew é um atalho: o caminho real é resolvido antes).
+// Sem achar, devolve null e quem chamou segue sem ele.
+export function caminhoDoRuntimeOrca(config, { existe = fs.existsSync, real = fs.realpathSync } = {}) {
+  let exe = acharOrca(config);
+  if (!path.isAbsolute(exe)) {
+    try { exe = rodar(WINDOWS ? 'where' : 'which', [exe], { timeout: 10_000 }).split(/\r?\n/).find(Boolean)?.trim() || exe; } catch { return null; }
+  }
+  try { exe = real(exe); } catch { /* segue com o caminho que veio */ }
+  const cliente = path.join(path.dirname(path.dirname(exe)), 'app.asar.unpacked', 'out', 'cli', 'runtime', 'client.js');
+  return existe(cliente) ? cliente : null;
 }
 
 const ESC = '\u001b';
