@@ -50,8 +50,9 @@ de ferramenta) some ou vem explicado na primeira vez, com as palavras dele.
 
 | Parte | O que leva |
 |---|---|
-| **Situação atual** | O que foi pedido e como está agora, numa ou duas frases (pronto, em andamento, parado e por quê) |
-| **Contexto** | Só o que muda uma decisão dele: o que foi feito, o achado, o número com a fonte |
+| **Contexto** | O que ele pediu, numa linha, com as palavras dele |
+| **Situação atual** | Como está agora (pronto, em andamento, parado e por quê) e o achado que muda uma decisão dele, com o número e a fonte |
+| **Resolução** | O que foi feito ou decidido nesta rodada e a recomendação com o motivo. Nunca some: se nada foi feito, diz isso e por quê |
 | **Próximos passos** | O que o Maestro faz em seguida (com a previsão) e, por último, as pendências dele, cada uma completa, com recomendação e motivo |
 
 ## Todo pedido a ele vem com o passo a passo
@@ -65,6 +66,16 @@ Passo a passo longo, cheio de telas (painel de anúncios, configurações de con
 extensão do Claude no Chrome, num bloco para copiar: o dono cola e a extensão faz os cliques. O prompt diz a conta,
 os links, o que criar e marcar, o que nunca mexer, e para antes de qualquer tela que mostre segredo (token, senha):
 o último clique e o copiar e colar no arquivo de segredos ficam com o dono, e a extensão nunca lê nem repete o segredo.
+
+**Chave nova no arquivo de segredos (`.env`) já chega com o campo criado pelo Maestro, na última linha do arquivo**
+(`NOME_DA_CHAVE=`, com um comentário de uma linha dizendo o que é), e o arquivo já abre num editor de texto simples
+(Bloco de Notas no Windows, TextEdit no Mac): o dono só cola o valor depois do `=` e salva. Quando o Maestro vê a
+linha preenchida (conferindo só que não está vazia, nunca o valor), leva a linha para junto do bloco do mesmo sistema.
+Valor que veio num arquivo baixado (JSON de credencial) o Maestro grava direto do arquivo, sem o valor aparecer, e
+apaga a cópia baixada.
+
+**Tela de sistema rodando no PC para aprovação abre numa janela nova e maximizada do navegador**, já entrando com um
+usuário de teste local, nunca com a senha do dono.
 
 ## Sempre específico: cada coisa pelo nome completo
 

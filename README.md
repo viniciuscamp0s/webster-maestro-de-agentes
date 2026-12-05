@@ -157,7 +157,7 @@ trocando `$CLAUDE_PROJECT_DIR` pelo caminho da pasta do Maestro.
 
 - Você pede; na primeira resposta ele dá um nome à demanda, a **previsão de entrega** (dia e hora) e o
   **consumo estimado da cota semanal** da sua assinatura, em %. Se um dos dois for estourar, ele avisa antes.
-- Toda resposta final vem em linguagem simples, na ordem situação atual, contexto e próximos passos, e
+- Toda resposta final vem em linguagem simples, em quatro blocos (contexto, situação atual, resolução e próximos passos), e
   termina repetindo tudo que está pendente com você: você nunca precisa procurar nada mais para cima no chat.
 - O que cabe em poucas respostas ele resolve ali. O que é maior vira uma **fila** em
   `ferramentas/filas/<demanda>.json`, com uma etapa por entrega, e o vigia abre e acompanha cada uma.
