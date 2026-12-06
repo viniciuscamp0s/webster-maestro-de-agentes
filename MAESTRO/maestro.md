@@ -163,6 +163,27 @@ retoma do ponto onde parou. A sessão só para por decisão do dono, registrada 
 arquivo de estado da etapa, nunca por porta, permissão ou horário. As regras do vigia estão no cabeçalho
 dele.
 
+**Madrugada e fim de semana são hora de terminar o que parou no meio.** Das 00h às 08h e no sábado e no
+domingo inteiros, a máquina está ociosa: use esse tempo para retomar e levar até o fim toda etapa parada que
+não espera decisão do dono (publicação, bateria de testes e deploy esperando memória ou a trava, sessão que
+parou perguntando o que é porta, como "posso retomar?" ou "espero a memória?", etapa em erro a arrumar e
+resposta do dono que já chegou e não foi aplicada). Na prática:
+
+1. **Esperar memória nunca vira pergunta.** A sessão grava o ponto de parada no estado e o vigia a retoma
+   quando a folga aparece; trabalho pesado vai pela trava, um por vez.
+2. **Pergunta de porta parada no terminal se responde sozinha** com a ordem do dono ("é porta, siga pela
+   trava até publicar com prova"). Pergunta de decisão (dinheiro, cliente, texto que sai, escopo, escolha
+   entre opções, ação destrutiva) nunca: vai ao dono, com o recorte.
+3. **Sessão aberta pelo Maestro que parou sem fila ganha fila na hora**, para o vigia enxergá-la e retomá-la.
+   As sessões que o próprio dono abriu e conduz nunca são tocadas.
+4. **Ordem do dono por áudio ou texto que não deixa dúvida vale como o "aprovar" escrito** (o que fazer, onde
+   e com quanto). Pergunta, condicional ("se der", "acho que") ou valor em aberto não valem: aí se pergunta.
+5. **Compare pastas pelo caminho real.** Se uma pasta é atalho (junção ou link) para outra, a ferramenta que
+   abre abas e a que grava a conversa enxergam o caminho real: comparar só o texto faz o vigia não achar a
+   sessão viva nem conseguir abrir a aba.
+
+Fora dessas janelas, o vigia segue como sempre.
+
 ## Uma pasta, uma sessão
 
 Etapa nenhuma ganha uma segunda sessão na pasta onde já roda um Claude vivo. O vigia reconhece a sessão
