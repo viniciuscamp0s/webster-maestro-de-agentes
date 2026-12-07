@@ -31,9 +31,10 @@ Cada pergunta traz o contexto, o dado, as opções e a recomendação com o moti
 
 ## A última mensagem vem sempre inteira
 
-Ela é lida como se fosse a única, em quatro blocos, nessa ordem e nenhum pulado:
+Ela é lida como se fosse a única, em cinco blocos, nessa ordem e nenhum pulado:
 **Contexto** (o que ele pediu) → **Situação atual** (como as coisas estão) → **Resolução** (o que foi feito ou
-decidido, e a recomendação) → **Próximos passos** (o que falta, da parte dele e por quê). Sem depender de nada dito
+decidido, e a recomendação) → **Próximos passos** (o que falta, da parte dele e por quê) → **Resumo em uma linha** (a situação atual e a
+resolução numa frase só, de 100 a 200 caracteres, para quem lê só o fim). Sem depender de nada dito
 antes. O tamanho de cada bloco segue quem lê (contexto da conversa, nível de consciência e perfil da pessoa): uma linha
 ou um parágrafo, sem excesso e sem lacuna. Objetivo e assertivo, nunca prolixo; a Resolução nunca some. Termo interno (nome de etapa, de versão,
 de ferramenta) some ou vem explicado na primeira vez, com as palavras dele.
@@ -54,6 +55,7 @@ de ferramenta) some ou vem explicado na primeira vez, com as palavras dele.
 | **Situação atual** | Como está agora (pronto, em andamento, parado e por quê) e o achado que muda uma decisão dele, com o número e a fonte |
 | **Resolução** | O que foi feito ou decidido nesta rodada e a recomendação com o motivo. Nunca some: se nada foi feito, diz isso e por quê |
 | **Próximos passos** | O que o Maestro faz em seguida (com a previsão) e, por último, as pendências dele, cada uma completa, com recomendação e motivo |
+| **Resumo em uma linha** | Sempre por último: a situação atual e a resolução numa frase só, de 100 a 200 caracteres |
 
 ## Todo pedido a ele vem com o passo a passo
 

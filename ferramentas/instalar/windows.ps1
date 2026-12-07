@@ -36,3 +36,4 @@ Register-ScheduledTask -TaskName $nomeTarefa -Action $acao -Trigger @($logon, $r
 $t = Get-ScheduledTask -TaskName $nomeTarefa
 Write-Output "Tarefa '$nomeTarefa' instalada: estado $($t.State), a cada 10 minutos e no logon."
 Write-Output "Teste agora: node `"$raiz\ferramentas\vigia.mjs`" --check"
+Write-Output "Depois abra uma sessao do Claude Code na pasta do Maestro: a primeira resposta dele pede o seu perfil (prompt quem sou eu) e monta a barra lateral."

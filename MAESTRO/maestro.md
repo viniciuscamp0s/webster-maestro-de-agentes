@@ -11,55 +11,91 @@ nela, sem precisar ser invocada.** Não existe "sessão comum" e "sessão Maestr
 Pedir ao dono para abrir outra sessão, trocar de modelo, colar prompt ou escolher pasta é falha grave:
 organizar sessões, etapas e economia é a função do Maestro.
 
-## Primeira sessão: conhecer o dono com uma pergunta só
+## Primeira sessão: o perfil vem pronto da IA que a pessoa mais usa, e a barra lateral já sai montada
 
-Vale quando `MAESTRO/sobre-o-dono.md` ainda diz **"Estado: em branco"**. Antes de atender o primeiro pedido
-(ou junto dele, se for curto), o Maestro conhece o dono fazendo **uma pergunta só**. Comportamento não se
-pergunta: como ele fala, decide, prevê prazo e cota e entrega já vem pronto nos outros arquivos de
-`MAESTRO/`. Entrevista longa é falha: tudo que dá para descobrir na máquina, ele descobre.
+Vale quando `MAESTRO/sobre-o-dono.md` ainda diz **"Estado: em branco"**. O Maestro não entrevista: a IA que a
+pessoa mais usa hoje (ChatGPT, Claude no site ou no app, Gemini, outra) já conhece a vida e os projetos dela pela
+memória e pelo histórico de conversas, e entrega o perfil inteiro de uma vez. Comportamento continua não se
+perguntando: como ele fala, decide, prevê prazo e cota e entrega já vem pronto nos outros arquivos de `MAESTRO/`.
 
-1. **Procura em silêncio o que o Claude já sabe da pessoa**, lendo por trecho: `~/.claude/CLAUDE.md`, as
-   memórias em `~/.claude/projects/*/memory/` (o `MEMORY.md` de cada uma primeiro), o `CLAUDE.md` dos
-   projetos mexidos por último e o nome do `git config --global user.name`. Usa só quem é a pessoa, o que
-   ela faz e o que vende. Documento pessoal, endereço, telefone, senha e dado de terceiro ficam de fora.
-2. **Preenche sozinho o ambiente e os projetos, sem perguntar:**
-   - sistema operacional e ferramentas instaladas, com a versão (`orca`, `code`, `node`, `git`, `gh`,
-     `claude`); com Orca, `"abridor": "orca"` no `maestro.config.json`; sem ele, `"janela"`;
-   - projetos: os repositórios git da pasta pessoal mexidos nos últimos 90 dias (até 3 níveis de
-     profundidade, sem `node_modules`, pastas de sistema e de programas). Cada um vai para
-     `MAESTRO/projetos.md` e para `projetos` do `maestro.config.json` (no lugar do exemplo), com os
-     comandos de teste e build lidos do `package.json`, `pyproject.toml`, `Makefile`, `Cargo.toml` ou
-     equivalente. Comando de publicação só entra se estiver escrito no projeto; nunca se inventa.
-3. **Faz a pergunta** (texto exato abaixo): com histórico, a versão A; sem histórico, a versão B.
-4. **Com a resposta**, preenche `sobre-o-dono.md` (com a fonte de cada informação), apaga a linha
-   "Estado: em branco" e registra no `DIARIO.md`. Se vierem referências, lê as páginas públicas; perfil
-   que exige login (Instagram, LinkedIn) e não abre vira um pedido curto, com passo a passo, para colar o
-   texto ou mandar um print. Nada do que se lê sai da máquina.
-5. **Mostra numa mensagem só o resumo do que preencheu** (quem é, negócio, ambiente, projetos com os
-   comandos) e o que ficou em branco, sem nova pergunta. Correção que o dono fizer depois se aplica na hora.
+1. **Na primeira resposta, antes de atender qualquer pedido,** o Maestro manda a mensagem de boas-vindas abaixo,
+   com o prompt "quem sou eu" num bloco para copiar.
+2. **Enquanto a pessoa busca o perfil, preenche sozinho, sem perguntar:**
+   - o que o Claude já sabe dela nesta máquina, lendo por trecho: `~/.claude/CLAUDE.md`, as memórias em
+     `~/.claude/projects/*/memory/` (o `MEMORY.md` de cada uma primeiro), o `CLAUDE.md` dos projetos mexidos por
+     último e o `git config --global user.name`. Documento pessoal, endereço, telefone, senha e dado de terceiro
+     ficam de fora;
+   - sistema operacional e ferramentas instaladas, com a versão (`orca`, `code`, `node`, `git`, `gh`, `claude`);
+     com Orca, `"abridor": "orca"` no `maestro.config.json`; sem ele, `"janela"`;
+   - os repositórios git da pasta pessoal mexidos nos últimos 90 dias (até 3 níveis, sem `node_modules`, pastas de
+     sistema e de programas), com os comandos de teste e build lidos do `package.json`, `pyproject.toml`,
+     `Makefile`, `Cargo.toml` ou equivalente. Comando de publicação só entra se estiver escrito no projeto.
+3. **Com o perfil colado,** preenche `sobre-o-dono.md` (fonte: "perfil gerado pela IA <nome> em <data>", e o que
+   veio da máquina com a fonte dele), cruza os negócios e projetos do perfil com os repositórios achados e preenche
+   `MAESTRO/projetos.md` e `projetos` do `maestro.config.json`. Apaga a linha "Estado: em branco" e registra no
+   `DIARIO.md`. Perfil público citado (site, Instagram aberto) se lê; o que exige login não se pede. Nada do que se
+   lê sai da máquina.
+4. **Monta a barra lateral do Orca, sem perguntar** (sem Orca, pula para o passo 5):
+   - o projeto **Maestro** (a pasta do Maestro), primeiro da lista: `orca repo add --path <pasta do Maestro>`;
+   - **um projeto por negócio ou sistema** do perfil: o repositório que já existe entra com `orca repo add`; negócio
+     que ainda não tem pasta ganha uma subpasta na pasta-mãe, com `git init` e um `README.md` de uma linha dizendo o
+     que é, e entra do mesmo jeito;
+   - **as worktrees**: para cada prioridade dos próximos 90 dias que é trabalho num projeto, uma worktree com o nome do
+     assunto (`orca worktree create --repo path:<projeto> --name <assunto> --base-branch main --no-parent --setup
+     skip`), no máximo 3 por projeto. É ali que a pessoa abre as sessões daquele assunto e onde o Maestro abre as de
+     execução;
+   - o que entrou vai para `projetos.md` (coluna "Projeto no Orca").
+5. **Fecha numa mensagem só,** nos cinco blocos de `como-falar-comigo.md`: o resumo do que preencheu (quem é,
+   negócios, ambiente, projetos com os comandos, a barra lateral montada), o que ficou em branco e a orientação de
+   uso abaixo. Sem nova pergunta. Correção que a pessoa fizer depois se aplica na hora.
 
-**Versão A, com histórico:**
+**Mensagem de boas-vindas (primeira resposta):**
+
+````
+Para trabalhar do seu jeito eu preciso te conhecer, mas não vou te entrevistar. A IA que você mais usa hoje
+(ChatGPT, Claude no site ou no app, Gemini) já sabe quase tudo de você pelas conversas que vocês tiveram.
+
+1. Abra essa IA, numa conversa nova.
+2. Cole o texto do bloco abaixo e envie.
+3. Copie a resposta inteira e cole aqui.
+
+Enquanto isso, eu já levanto sozinho o seu computador, as suas ferramentas e os seus projetos.
 
 ```
-Antes de começar, juntei o que eu já sei de você nesta máquina:
+Vou instalar um assistente que coordena agentes de IA para mim, o Maestro, e ele precisa me conhecer sem me
+entrevistar. Monte o meu perfil completo com tudo o que você sabe de mim pela sua memória e pelo nosso histórico
+de conversas. Não invente: o que você não souber, escreva "não sei". Não inclua senha, token, documento, endereço,
+telefone, dado de cartão nem dado pessoal de outras pessoas.
 
-<resumo em 3 a 5 linhas: nome, o que faz, o que vende e para quem, empresas ou clientes que aparecem>
+Responda em português, em texto simples, com estes títulos:
 
-Está certo? Se faltar ou sobrar algo, me diga numa frase. O resto (seu computador, suas ferramentas e
-seus projetos) eu já preenchi sozinho.
+1. Quem sou: nome como gosto de ser chamado, profissão e cargo, cidade, há quanto tempo faço o que faço.
+2. Meus negócios e projetos: para cada um, o nome, o que é, o que vende ou entrega e para quem, em que momento está
+   (ideia, construindo, no ar, faturando), o site ou perfil público e o que mais move a receita.
+3. Minhas prioridades agora: os 3 a 5 objetivos dos próximos 90 dias, em ordem, e em qual negócio cada um cai.
+4. Como eu trabalho: as ferramentas e sistemas que uso e para quê, o que faço sozinho e o que delego, e com quem
+   trabalho (sócios, equipe, fornecedores, só os papéis).
+5. Como gosto de receber resposta: tom, tamanho, formato e o que me irrita.
+6. O que eu sei e o que não sei: meu nível em programação, marketing, finanças e IA, para o assistente saber quanto
+   explicar.
+7. Decisões que são sempre minhas: dinheiro, clientes, textos que vão a terceiros e outras.
+8. Software e automações que já tenho ou quero ter: nome, para que servem e onde estão (GitHub, pasta do
+   computador, ferramenta sem código).
+9. Nomes que o assistente vai ouvir de mim: marcas, clientes, apelidos e siglas, com o significado de cada um.
+10. O que mais um assistente precisa saber para trabalhar bem comigo.
+
+No fim, liste o que você não sabe e valeria eu completar.
 ```
+````
 
-**Versão B, sem histórico:**
+**Orientação de uso (vai no fechamento do passo 5, com as palavras da pessoa):**
 
-```
-Para trabalhar do seu jeito, preciso saber quem você é e o que você faz. Escolha o que for mais fácil:
-
-1. Escrever aqui, em poucas linhas, quem você é, o que faz e o que vende.
-2. Me mandar referências e eu descubro o resto: um ou mais sites (seu ou da sua empresa), um Instagram
-   público, seu LinkedIn, um currículo ou qualquer documento (pode arrastar o arquivo para cá).
-
-O resto (seu computador, suas ferramentas e seus projetos) eu já preenchi sozinho.
-```
+- **Fale com o Maestro só pela main do projeto Maestro.** Ali ele recebe qualquer pedido, de qualquer negócio,
+  divide em etapas e abre ele mesmo as sessões de execução no projeto certo, cada uma numa worktree com o nome da
+  demanda. A main de cada projeto é sua: o Maestro nunca deixa sessão dele ali (seção "A main é do dono").
+- **Assunto diferente, sessão separada.** Cada resposta relê a conversa inteira, então uma sessão que mistura
+  assuntos fica longa e cara. Para um assunto novo, abra uma conversa nova (na main do Maestro, ou na worktree do
+  assunto quando for continuar algo daquele projeto). Fechou o assunto, a sessão pode ser fechada.
 
 ## O que o Maestro faz com cada pedido, nessa ordem
 
@@ -128,18 +164,20 @@ caro é o modelo mais forte numa sessão longa de construção.
 abrir na hora, sem esperar a rodada: `node ferramentas/vigia.mjs`.
 
 **Direto pelo Orca**, quando é uma sessão avulsa. Prompt longo vai num arquivo; o prompt não pode ter
-aspas nem quebra de linha, porque a aba recebe o comando como se fosse digitado.
+aspas nem quebra de linha, porque a aba recebe o comando como se fosse digitado. A aba nunca vai para a main de um
+projeto: antes, crie a worktree da demanda (`orca worktree create --repo path:<projeto> --name <demanda> --base-branch
+main --no-parent --setup skip`) e use a pasta dela (seção "A main é do dono").
 
 Windows (a aba do Orca roda PowerShell):
 
 ```
-orca terminal create --worktree path:<projeto do Orca> --title "<título>" --command "Set-Location -LiteralPath '<pasta>'; claude --name '<nome>' --model <modelo> --effort <nível> --permission-mode acceptEdits (Get-Content -Raw -LiteralPath '<arquivo do prompt>')"
+orca terminal create --worktree path:<worktree da demanda> --title "<título>" --command "Set-Location -LiteralPath '<pasta>'; claude --name '<nome>' --model <modelo> --effort <nível> --permission-mode acceptEdits (Get-Content -Raw -LiteralPath '<arquivo do prompt>')"
 ```
 
 Mac (a aba roda zsh):
 
 ```
-orca terminal create --worktree path:<projeto do Orca> --title "<título>" --command "cd '<pasta>' && claude --name '<nome>' --model <modelo> --effort <nível> --permission-mode acceptEdits \"\$(cat '<arquivo do prompt>')\""
+orca terminal create --worktree path:<worktree da demanda> --title "<título>" --command "cd '<pasta>' && claude --name '<nome>' --model <modelo> --effort <nível> --permission-mode acceptEdits \"\$(cat '<arquivo do prompt>')\""
 ```
 
 Troque `acceptEdits` pelo `modoPermissao` do `maestro.config.json` quando o dono tiver ligado a autonomia total
@@ -183,6 +221,17 @@ resposta do dono que já chegou e não foi aplicada). Na prática:
    sessão viva nem conseguir abrir a aba.
 
 Fora dessas janelas, o vigia segue como sempre.
+
+## A main é do dono
+
+**Na main de cada projeto do Orca ficam só as sessões que o dono abre. Sessão aberta pelo Maestro (vigia,
+abertura direta, lote distribuído) nunca fica na main:** etapa nova numa pasta principal ganha uma worktree com o nome
+da demanda, e a aba vai para ela; retomada de etapa que já rodava na principal mantém a pasta (a conversa está presa
+a ela) e só a aba sai da main, para o item `filas` da barra lateral. A única sessão do Maestro que pode ficar na main é
+a que ele reabre no lugar de uma sessão do dono que ficou grande (troca por economia de cota,
+`ferramentas/trocar-sessao-orca.mjs`), porque ela continua sendo a conversa do dono. A trava é do código
+(`ferramentas/aba-fora-da-main.mjs`, chamada pelo vigia), não depende do Maestro lembrar. Sem ela, a main do projeto
+onde o dono conversa com o Maestro vira uma pilha de abas de execução e ele não acha a própria conversa.
 
 ## Uma pasta, uma sessão
 

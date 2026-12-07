@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pastaDaAba } from './aba-fora-da-main.mjs';
 import { MAC, WINDOWS, normal, rodar } from './sistema.mjs';
 
 export function acharOrca(config) {
@@ -67,9 +68,11 @@ function abridorOrca(config) {
         ?? abas.find((t) => { const tt = (t.title ?? '').trim(); return tt === nome || tt.endsWith(` ${nome}`) || (tituloAba && tt === titulo(tituloAba)); })
         ?? null;
     },
-    abrir({ projetoOrca, tituloAba, comando, pasta }) {
-      if (!projetoOrca) throw new Error('falta o projeto do Orca (orcaProjeto do projeto, ou orca.projetoPadrao na configuração)');
-      const r = orca(['terminal', 'create', '--worktree', `path:${projetoOrca.replaceAll('\\', '/')}`, '--title', titulo(tituloAba), '--command', comando]);
+    // A aba nunca fica na main de um projeto (aba-fora-da-main.mjs; MAESTRO/maestro.md, "A main é do dono").
+    foraDaMain({ pasta, nome, semCriar }) { return pastaDaAba({ pasta, nome, semCriar }, { orca }); },
+    abrir({ projetoOrca, seletor, tituloAba, comando, pasta }) {
+      if (!projetoOrca && !seletor) throw new Error('falta o projeto do Orca (orcaProjeto do projeto, ou orca.projetoPadrao na configuração)');
+      const r = orca(['terminal', 'create', '--worktree', seletor ?? `path:${projetoOrca.replaceAll('\\', '/')}`, '--title', titulo(tituloAba), '--command', comando]);
       let handle = r?.terminal?.handle ?? r?.handle ?? null;
       if (!handle) {
         try { const da = this.abas().filter((t) => normal(t.worktreePath) === normal(pasta)); handle = da.at(-1)?.handle ?? null; } catch {}

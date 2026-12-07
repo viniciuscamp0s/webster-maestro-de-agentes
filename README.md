@@ -19,7 +19,7 @@ parou.
 | `MAESTRO/como-falar-comigo.md` | Como o Maestro fala com você |
 | `MAESTRO/regua-de-qualidade.md` | O que reprova uma entrega |
 | `MAESTRO/formato-das-entregas.md` | Como cada tipo de entrega chega a você |
-| `MAESTRO/sobre-o-dono.md` | Quem você é e o seu negócio: o Maestro preenche na primeira sessão, com uma pergunta só |
+| `MAESTRO/sobre-o-dono.md` | Quem você é e o seu negócio: o Maestro preenche na primeira sessão, com o perfil que a IA que você mais usa gera |
 | `MAESTRO/projetos.md` | Seus projetos, onde mora o código e os comandos de teste e build: o Maestro preenche sozinho |
 | `DIARIO.md` | Estado atual e diário de decisões |
 | `ferramentas/vigia.mjs` | O vigia (retoma sessões, fecha as abas do que terminou) |
@@ -72,11 +72,14 @@ parou.
    ```
    O primeiro tem que terminar com `fail 0`. O segundo mostra o que o vigia faria agora, sem fazer nada.
 6. **Abra uma sessão do Claude Code na pasta do Maestro** (no Orca ou no VS Code) e peça qualquer coisa.
-   Ela já nasce como Maestro. Na primeira vez ele faz **uma pergunta só**, para saber quem você é e o que
-   você faz: se o Claude já trabalhou com você nesta máquina, ele mostra um resumo do que já sabe e você só
-   confirma; se não, você escreve em poucas linhas ou manda um site, um perfil ou um currículo. O resto ele
-   preenche sozinho: seu sistema, suas ferramentas, seus projetos (com os comandos de teste e build) e o
-   `maestro.config.json`. Como ele fala com você, dá prazo e cota, decide e entrega já vem configurado.
+   Ela já nasce como Maestro. **A primeira resposta dele é um prompt "quem sou eu"**: você cola na IA que
+   mais usa hoje (ChatGPT, Claude no site ou no app, Gemini), que já te conhece pelas conversas de vocês, e
+   cola a resposta de volta. Nada de entrevista. Com isso ele preenche quem você é e os seus negócios, levanta
+   sozinho o seu sistema, as ferramentas e os projetos (com os comandos de teste e build), **monta a barra
+   lateral do Orca** (o projeto Maestro em primeiro, um projeto por negócio e as worktrees das suas
+   prioridades) e te explica como usar: **fale com o Maestro só pela main do projeto Maestro**, e **abra uma
+   sessão separada para cada assunto**, que é o que economiza tokens. Como ele fala com você, dá prazo e
+   cota, decide e entrega já vem configurado.
    O ideal é cada projeto ser uma subpasta da pasta-mãe (exemplo: `Maestro/meu-saas`), cada um com o
    próprio git.
 
@@ -157,7 +160,7 @@ trocando `$CLAUDE_PROJECT_DIR` pelo caminho da pasta do Maestro.
 
 - Você pede; na primeira resposta ele dá um nome à demanda, a **previsão de entrega** (dia e hora) e o
   **consumo estimado da cota semanal** da sua assinatura, em %. Se um dos dois for estourar, ele avisa antes.
-- Toda resposta final vem em linguagem simples, em quatro blocos (contexto, situação atual, resolução e próximos passos), e
+- Toda resposta final vem em linguagem simples, em cinco blocos (contexto, situação atual, resolução, próximos passos e o resumo em uma linha no fim), e
   termina repetindo tudo que está pendente com você: você nunca precisa procurar nada mais para cima no chat.
 - O que cabe em poucas respostas ele resolve ali. O que é maior vira uma **fila** em
   `ferramentas/filas/<demanda>.json`, com uma etapa por entrega, e o vigia abre e acompanha cada uma.

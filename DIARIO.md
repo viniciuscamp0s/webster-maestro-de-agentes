@@ -7,7 +7,7 @@
 
 - **Em andamento:** nada ainda.
 - **Esperando o dono:** nada.
-- **Próximo passo:** abrir a primeira sessão; o Maestro faz uma pergunta só e preenche `MAESTRO/sobre-o-dono.md`, `MAESTRO/projetos.md` e o `maestro.config.json`.
+- **Próximo passo:** abrir a primeira sessão; o Maestro pede o perfil "quem sou eu" à IA que o dono mais usa, monta a barra lateral e preenche `MAESTRO/sobre-o-dono.md`, `MAESTRO/projetos.md` e o `maestro.config.json`.
 
 ## Diário de decisões
 

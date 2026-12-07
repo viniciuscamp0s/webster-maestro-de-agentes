@@ -65,3 +65,4 @@ launchctl bootout "$DOMINIO/$ROTULO" 2>/dev/null || true
 launchctl bootstrap "$DOMINIO" "$PLIST"
 echo "Vigia instalado: roda no login e a cada 10 minutos ($PLIST)."
 echo "Teste agora: node \"$RAIZ/ferramentas/vigia.mjs\" --check"
+echo "Depois abra uma sessão do Claude Code na pasta do Maestro: a primeira resposta dele pede o seu perfil (prompt quem sou eu) e monta a barra lateral."

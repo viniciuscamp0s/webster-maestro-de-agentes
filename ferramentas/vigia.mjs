@@ -126,10 +126,23 @@ async function abrirOuRetomar(ab, fila, etapa, st, t, respostas, acao) {
   const resume = acao === 'retomar' ? t.sessionId : null;
   const arquivoPrompt = resume ? promptRetomada(fila, etapa) : etapa.prompt;
   if (!CHECK || !resume) lerPrompt(arquivoPrompt); // valida antes de abrir
-  const comando = comandoClaude(etapa, { resume, arquivoPrompt, modoPermissao: cfg.modoPermissao, mcpEstrito: cfg.mcpEstrito });
   const base = { fila: fila.fila, etapa: etapa.etapa, nome: etapa.nome };
   if (CHECK) return log(`faria:${acao}`, { ...base, resume, abridor: ab.tipo });
-  const handle = ab.abrir({ projetoOrca: etapa.projetoOrca, tituloAba: etapa.titulo, comando, pasta: etapa.pasta });
+  // A aba nunca fica na main (MAESTRO/maestro.md, "A main é do dono"): etapa nova na principal de um projeto ganha a
+  // worktree com o nome dela, gravada na fila; retomada mantém a pasta e só tira a aba da main.
+  const fm = ab.foraDaMain?.({ pasta: etapa.pasta, nome: etapa.nome, semCriar: Boolean(resume) });
+  if (fm?.criada) {
+    etapa.pasta = fm.pasta;
+    try {
+      const arq = path.join(cfg.pastaFilas, `${fila.fila}.json`);
+      const doDisco = lerJson(arq);
+      const e = doDisco.etapas?.find((x) => x.etapa === etapa.etapa);
+      if (e) { e.pasta = fm.pasta; fs.writeFileSync(arq, `${JSON.stringify(doDisco, null, 2)}\n`); }
+    } catch {}
+    log('worktree-fora-da-main', { ...base, pasta: fm.pasta });
+  }
+  const comando = comandoClaude(etapa, { resume, arquivoPrompt, modoPermissao: cfg.modoPermissao, mcpEstrito: cfg.mcpEstrito });
+  const handle = ab.abrir({ projetoOrca: etapa.projetoOrca, seletor: fm?.seletor, tituloAba: etapa.titulo, comando, pasta: etapa.pasta });
   const chave = `${fila.fila}/${etapa.etapa}`;
   REG[chave] = { ...(REG[chave] ?? {}), aba: handle ?? REG[chave]?.aba ?? null, abaVistaEm: handle ? Date.now() : REG[chave]?.abaVistaEm ?? null };
   const cutucoes = st ? (st.cutucoes ?? 0) + 1 : 0; // a primeira abertura não é cutucão
