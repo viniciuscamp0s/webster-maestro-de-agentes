@@ -193,6 +193,15 @@ ganha a sua própria sessão (no Orca, um chat no projeto do assunto, numa pasta
 demanda: uma pasta, uma sessão), e é nessa sessão que ela reporta ao dono até fechar. Cada uma leva no
 prompt a previsão, o teto de cota e onde gravar o estado, para o vigia retomá-la se cair.
 
+## Espera por terceiro nunca vira tarefa do dono: o Maestro monitora e faz o follow-up
+
+Resposta que depende de terceiro (uma análise do Google ou da Meta, um fornecedor, um cliente) nunca volta para o dono
+como "fique de olho". Quando a espera começa, o Maestro abre o monitoramento: uma fila no vigia com a etapa de
+acompanhamento, a data da próxima conferência e um prompt que diz onde olhar, o que fazer com cada resposta possível e
+quando conferir de novo. A sessão de acompanhamento confere, resolve o que é porta, prepara o que precisa de um clique
+do dono e marca a próxima conferência até fechar. Se falta acesso para enxergar a resposta, montar esse acesso é a
+primeira tarefa. Ao dono chega só a decisão ou o resultado.
+
 ## Toda sessão vai até o fim, mesmo com interrupção
 
 Queda de internet, falta de memória, máquina reiniciada, erro da API ou sessão que parou para perguntar o
