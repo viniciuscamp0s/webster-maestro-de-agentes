@@ -1,10 +1,12 @@
 ---
 name: route
-version: 1.0.0
+version: 1.1.0
 description: |
   Loop de dois modelos para tarefas de implementação: Claude planeja e revisa,
-  o Codex CLI (GPT, na assinatura do ChatGPT do usuário) escreve o código.
-  Só ativa com o comando explícito /route "<tarefa>", nunca em conversa normal.
+  o Codex CLI (GPT, na assinatura do ChatGPT) ou o Gemini CLI (na conta Google)
+  escreve o código. /route "<tarefa>" usa o Codex; /route gemini "<tarefa>" usa o
+  Gemini; Codex sem cota passa para o Gemini sozinho.
+  Só ativa com o comando explícito /route, nunca em conversa normal.
   Ideal para trabalho de implementação delimitado (ex.: "adiciona validação X",
   "cria endpoint Y", "escreve testes para Z"). Não é para discussão de arquitetura
   nem para tarefa vaga sem escopo claro.
@@ -27,9 +29,21 @@ plano, delega a implementação ao Codex e revisa o resultado como adversário a
 aprovar.
 
 Por que vale a pena: o código, que é a parte mais longa, sai na assinatura do
-ChatGPT, e a do Claude fica com o plano curto e a revisão.
+ChatGPT (ou na conta Google, com o Gemini), e a do Claude fica com o plano curto e
+a revisão.
 
 ## 0. Pré-requisitos (checar os dois antes de qualquer coisa)
+
+### 0.0 Escolher o executor
+
+| Comando | Quem escreve o código |
+|---|---|
+| `/route "<tarefa>"` | Codex (padrão) |
+| `/route gemini "<tarefa>"` | Gemini CLI (passo 2.3) |
+| Codex no limite de uso (passo 2.1) | Gemini, se estiver instalado e logado; sem ele, a pergunta do 2.1 |
+
+O resto do loop (plano, revisão adversarial, iteração, fechamento) é o mesmo para
+os dois. Onde este arquivo diz "Codex", leia "o executor da rodada".
 
 ### 0.1 Localizar o Codex
 
@@ -64,6 +78,17 @@ formato Windows; no Mac e no Linux, o caminho normal.
 ```bash
 PASTA="$(pwd -W 2>/dev/null || pwd)"
 ```
+
+### 0.1b Localizar o Gemini (só quando ele for o executor)
+
+```bash
+GEMINI="$(command -v gemini 2>/dev/null)"; echo "${GEMINI:-GEMINI NAO ENCONTRADO}"
+```
+
+Vazio: pare e passe ao usuário a instalação (precisa do Node 20 ou mais novo):
+`npm install -g @google/gemini-cli` e depois `gemini` uma vez no terminal,
+escolhendo **Login with Google** com a conta dele. O modelo é o padrão do Gemini
+CLI; passe `-m <modelo>` só se o usuário pedir.
 
 ### 0.2 Verificar se a pasta atual é um repositório git
 
@@ -138,8 +163,14 @@ volta. **Só essa mensagem** conta como limite de uso; qualquer outro erro
 (binário não encontrado, sandbox, rede, pasta não confiável) é problema de
 ambiente e se investiga normalmente (volte ao passo 0.1).
 
-Confirmado o limite, pergunte ao usuário se prefere esperar o horário de volta
-ou que você escreva o código nesta rodada. Se ele escolher você:
+Confirmado o limite, **passe a rodada ao Gemini (passo 2.3) se `gemini` estiver
+instalado e logado**, sem perguntar: o mecanismo de dois modelos segue inteiro e
+a assinatura do Claude não paga o código. Registre no relatório que a rodada saiu
+pelo Gemini por causa do limite do Codex.
+
+Sem o Gemini (ou com ele também no limite), pergunte ao usuário se prefere
+esperar o horário de volta ou que você escreva o código nesta rodada. Se ele
+escolher você:
 
 - Siga o `$PLAN_FILE` com o mesmo rigor que cobraria do Codex: passo a passo, sem
   inventar, sem expandir escopo.
@@ -156,6 +187,37 @@ a mesma chamada com `-m <outro modelo da OpenAI disponível na conta>` (flag do
 `exec`, antes de `resume` quando for retomada). O Codex continua escrevendo e você
 continua revisando. Registre no relatório qual modelo saiu a rodada. Confira
 sempre a mensagem de erro de agora, nunca a de uma rodada anterior.
+
+### 2.3 Delegar ao Gemini
+
+Modo sem terminal (`-p`), aprovando sozinho só a edição de arquivos:
+
+```bash
+cd "<raiz do repo>" && "$GEMINI" --approval-mode auto_edit \
+  -p "Implemente o $PLAN_FILE exatamente como está escrito. Não toque em nada fora do escopo descrito nele. Escreva o código. Não rode comandos de terminal." \
+  < /dev/null
+```
+
+Por que cada pedaço:
+- **`--approval-mode auto_edit`, nunca `--yolo`.** O `auto_edit` libera ler e
+  escrever arquivo; comando de terminal fica recusado. O `--yolo` deixaria o Gemini
+  rodar qualquer comando no PC sem sandbox. Quem roda teste e build é você, no
+  passo 3.
+- **`cd` no mesmo comando.** O Gemini trabalha na pasta onde é chamado.
+- **`< /dev/null`.** O `-p` junta o que vier pela entrada ao prompt; fechar evita
+  espera.
+
+Correção do passo 4, retomando a mesma conversa do Gemini:
+
+```bash
+cd "<raiz do repo>" && "$GEMINI" --approval-mode auto_edit -r latest -p "<correção específica aqui>" < /dev/null
+```
+
+Limite de uso do Gemini: a saída fala em `quota`, `RESOURCE_EXHAUSTED` ou erro
+`429`. Aí vale a pergunta do passo 2.1 (esperar ou você escrever). Outro erro
+(não logado, pasta não confiável, Node antigo) é problema de ambiente: volte ao
+passo 0.1b. Se ele disser que a pasta não é confiável, peça ao usuário para abrir
+`gemini` uma vez naquela pasta e marcar a pasta como confiável.
 
 ## 3. Revisar como adversário
 
