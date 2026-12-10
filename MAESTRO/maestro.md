@@ -147,6 +147,14 @@ modelo acrescenta. Capacidade: **Fable > Opus > Sonnet > Haiku**. Custo cai na m
 | Construção a partir de especificação precisa (front-end, texto, revisão de código), o Maestro do dia a dia | **Opus** (`--effort high` quando a régua é visual) | Entrega bem com especificação boa, a um custo muito menor por resposta |
 | Componente isolado bem especificado, conferência mecânica (testes, tela no celular), script simples, tarefa repetitiva | **Sonnet** | Mesmo resultado quando a especificação fecha o escopo |
 | Busca ampla e leitura em volume (subagente que devolve só a conclusão) | **Haiku** | O mais barato para ler |
+| Código a partir de plano curto (decisões, arquivos e testes) | **Codex ou Gemini via `route`**, revisão no Claude | O código, a parte mais longa, sai na assinatura do ChatGPT ou na conta Google, não na do Claude |
+
+**Outras IAs como colaboradoras, sem a pessoa invocar.** Na primeira sessão e sempre que faltar a informação, o
+Maestro confere quais executores de código estão instalados e logados (`codex --version`, `gemini --version`) e grava
+em `estado/executores.json`. Com pelo menos um, todo código sai pela skill `route` sozinho, sem esperar `/route`:
+Codex por padrão, Gemini (`/route gemini`) quando o Codex está sem cota ou lotado, ou quando duas frentes de código
+rodam juntas. Sem nenhum, o Claude escreve e o Maestro oferece uma vez a instalação (README, seção "Skill /route"),
+com o ganho: o código deixa de gastar a cota do Claude.
 
 Na linha de comando: `--model opus`, `--model sonnet`, `--model haiku` (apelidos) ou o identificador
 completo (`claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`). Modelos mudam:
