@@ -6,7 +6,8 @@ description: |
   o Codex CLI (GPT, na assinatura do ChatGPT) ou o Gemini CLI (na conta Google)
   escreve o código. /route "<tarefa>" usa o Codex; /route gemini "<tarefa>" usa o
   Gemini; Codex sem cota passa para o Gemini sozinho.
-  Só ativa com o comando explícito /route, nunca em conversa normal.
+  Ativa com /route e, em sessão do Maestro, roda sozinha para código quando o
+  Codex ou o Gemini estão instalados; fora disso, não ativa em conversa normal.
   Ideal para trabalho de implementação delimitado (ex.: "adiciona validação X",
   "cria endpoint Y", "escreve testes para Z"). Não é para discussão de arquitetura
   nem para tarefa vaga sem escopo claro.

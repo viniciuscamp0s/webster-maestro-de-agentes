@@ -86,7 +86,7 @@ parou.
 > **Para valer em qualquer pasta** (projetos fora da pasta-mãe), acrescente esta linha ao seu
 > `~/.claude/CLAUDE.md`, trocando pelo caminho real: `@<caminho da pasta do Maestro>/CLAUDE.md`
 
-## Skill /route: o GPT como colaborador do Claude (opcional)
+## Skill /route: o GPT e o Gemini como colaboradores do Claude (opcional)
 
 Com ela, o Claude escreve um plano curto, o Codex (o GPT, na sua assinatura do ChatGPT) escreve o código e
 o Claude revisa como adversário até aprovar. O código, que é a parte mais longa, sai da assinatura do
@@ -99,6 +99,10 @@ ChatGPT, e a do Claude fica com o plano e a revisão.
 3. Pronto. A skill já vem neste repositório (`.claude/skills/route/`) e vale em toda sessão aberta na pasta
    do Maestro. Para usar em qualquer pasta da máquina, copie a pasta para `~/.claude/skills/route/`.
 4. Para usar, numa sessão do Claude Code, dentro de um projeto com git: `/route "<a tarefa, bem delimitada>"`.
+
+**Gemini, o segundo executor (opcional).** Com Node 20 ou mais novo: `npm install -g @google/gemini-cli`, depois
+rode `gemini` uma vez e escolha **Login with Google**. Use `/route gemini "<a tarefa>"`. Com os dois instalados, quando
+o limite do Codex acaba o Gemini assume sozinho.
 
 Serve para implementação com escopo claro (uma validação, uma rota, um conjunto de testes). Discussão de
 arquitetura e tarefa vaga ficam com o Claude.
