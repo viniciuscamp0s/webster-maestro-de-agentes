@@ -101,7 +101,9 @@ ChatGPT, e a do Claude fica com o plano e a revisão.
 4. Para usar, numa sessão do Claude Code, dentro de um projeto com git: `/route "<a tarefa, bem delimitada>"`.
 
 **Gemini, o segundo executor (opcional).** Com Node 20 ou mais novo: `npm install -g @google/gemini-cli`, depois
-rode `gemini` uma vez e escolha **Login with Google**. Use `/route gemini "<a tarefa>"`. Com os dois instalados, quando
+coloque a chave de API do Google AI Studio na variável
+`GEMINI_API_KEY` (ou use a licença empresarial do Gemini Code Assist). Conta Google pessoal não entra mais no Gemini CLI
+desde 18/06/2026, e a chave tem cobrança própria: confira antes. O caminho pela assinatura continua sendo o Codex. Use `/route gemini "<a tarefa>"`. Com os dois instalados, quando
 o limite do Codex acaba o Gemini assume sozinho.
 
 Serve para implementação com escopo claro (uma validação, uma rota, um conjunto de testes). Discussão de

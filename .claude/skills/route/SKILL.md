@@ -3,7 +3,7 @@ name: route
 version: 1.1.0
 description: |
   Loop de dois modelos para tarefas de implementação: Claude planeja e revisa,
-  o Codex CLI (GPT, na assinatura do ChatGPT) ou o Gemini CLI (na conta Google)
+  o Codex CLI (GPT, na assinatura do ChatGPT) ou o Gemini CLI (com chave de API ou licença empresarial)
   escreve o código. /route "<tarefa>" usa o Codex; /route gemini "<tarefa>" usa o
   Gemini; Codex sem cota passa para o Gemini sozinho.
   Ativa com /route e, em sessão do Maestro, roda sozinha para código quando o
@@ -30,7 +30,7 @@ plano, delega a implementação ao Codex e revisa o resultado como adversário a
 aprovar.
 
 Por que vale a pena: o código, que é a parte mais longa, sai na assinatura do
-ChatGPT (ou na conta Google, com o Gemini), e a do Claude fica com o plano curto e
+ChatGPT (ou na chave de API do Google, com o Gemini), e a do Claude fica com o plano curto e
 a revisão.
 
 ## 0. Pré-requisitos (checar os dois antes de qualquer coisa)
@@ -87,8 +87,9 @@ GEMINI="$(command -v gemini 2>/dev/null)"; echo "${GEMINI:-GEMINI NAO ENCONTRADO
 ```
 
 Vazio: pare e passe ao usuário a instalação (precisa do Node 20 ou mais novo):
-`npm install -g @google/gemini-cli` e depois `gemini` uma vez no terminal,
-escolhendo **Login with Google** com a conta dele. O modelo é o padrão do Gemini
+`npm install -g @google/gemini-cli` e a chave de API do Google AI Studio na
+variável `GEMINI_API_KEY` (ou licença empresarial do Gemini Code Assist). **Conta Google pessoal não entra mais no
+Gemini CLI** desde 18/06/2026, nem grátis nem AI Pro ou Ultra; confira o custo da chave antes de usar. O modelo é o padrão do Gemini
 CLI; passe `-m <modelo>` só se o usuário pedir.
 
 ### 0.2 Verificar se a pasta atual é um repositório git

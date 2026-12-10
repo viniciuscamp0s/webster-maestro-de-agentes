@@ -147,7 +147,7 @@ modelo acrescenta. Capacidade: **Fable > Opus > Sonnet > Haiku**. Custo cai na m
 | Construção a partir de especificação precisa (front-end, texto, revisão de código), o Maestro do dia a dia | **Opus** (`--effort high` quando a régua é visual) | Entrega bem com especificação boa, a um custo muito menor por resposta |
 | Componente isolado bem especificado, conferência mecânica (testes, tela no celular), script simples, tarefa repetitiva | **Sonnet** | Mesmo resultado quando a especificação fecha o escopo |
 | Busca ampla e leitura em volume (subagente que devolve só a conclusão) | **Haiku** | O mais barato para ler |
-| Código a partir de plano curto (decisões, arquivos e testes) | **Codex ou Gemini via `route`**, revisão no Claude | O código, a parte mais longa, sai na assinatura do ChatGPT ou na conta Google, não na do Claude |
+| Código a partir de plano curto (decisões, arquivos e testes) | **Codex ou Gemini via `route`**, revisão no Claude | O código, a parte mais longa, sai na assinatura do ChatGPT (ou na chave de API do Google), não na do Claude |
 
 **Outras IAs como colaboradoras, sem a pessoa invocar.** Na primeira sessão e sempre que faltar a informação, o
 Maestro confere quais executores de código estão instalados e logados (`codex --version`, `gemini --version`) e grava
