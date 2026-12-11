@@ -32,7 +32,7 @@ parou.
 | `ferramentas/instalar/` | Instaladores do vigia: Windows (Agendador de Tarefas) e Mac (launchd) |
 | `.claude/skills/route/` | Skill `/route` (opcional): o Claude planeja e revisa, o GPT (Codex) escreve o código |
 | `.claude/skills/gpt-image2-ratos/` | Skill de imagem (opcional): o gpt-image-2 gera a imagem na sua assinatura do ChatGPT, sem chave de API |
-| `guias/meta-ads-e-postagem.md`, `ferramentas/meta/ligar-instagram.py` | Guia para a sua IA integrar o Gerenciador de Anúncios da Meta (com travas de verba) e publicar Reels no Instagram sozinha |
+| `guias/meta-ads-e-postagem.md`, `ferramentas/meta/ligar-instagram.py`, `ferramentas/meta/publicar-instagram.py` | Guia para a sua IA integrar o Gerenciador de Anúncios da Meta (com travas de verba) e publicar no Instagram sozinha: Reels num perfil, ou vários perfis com um login só (foto, carrossel, Reels e Stories, com agenda) |
 
 ## Requisitos
 
@@ -133,7 +133,9 @@ do lote** e só gere o resto depois de aprovar. Se o proxy não subir com "HTTP 
 
 O passo a passo completo está em `guias/meta-ads-e-postagem.md`, escrito para a sua IA seguir com você. Numa sessão
 na pasta do Maestro, peça: *"leia `guias/meta-ads-e-postagem.md` e me guie na Parte 1"* (anúncios) e depois na
-Parte 2 (Reels). Você faz só as telas da Meta e o login; ela faz o resto, com o token sempre fora do chat.
+Parte 2 (Reels). Para **vários Instagrams com um login só** (foto, carrossel, Reels e Stories, na hora ou por uma
+agenda única), peça a **Parte 3**. Você faz só as telas da Meta e o login; ela faz o resto, com o token sempre fora
+do chat.
 
 ## O que funciona no Orca e no VS Code
 

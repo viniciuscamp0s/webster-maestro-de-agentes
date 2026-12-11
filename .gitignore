@@ -21,3 +21,5 @@ Thumbs.db
 # configuracao local da varredura e da publicacao (termos e fontes privadas desta maquina)
 publicar.local.json
 LEIA.md
+__pycache__/
+*.pyc

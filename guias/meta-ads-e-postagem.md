@@ -1,7 +1,8 @@
 # Guia: Meta Ads (Gerenciador de Anúncios) e postagem automática no Instagram
 
 > **Para a IA (Claude Code) ler e executar com você.** Peça numa sessão aberta na pasta do Maestro:
-> *"leia `guias/meta-ads-e-postagem.md` e me guie na Parte 1"* (depois a Parte 2).
+> *"leia `guias/meta-ads-e-postagem.md` e me guie na Parte 1"* (depois a Parte 2: Reels num perfil; ou a Parte 3:
+> vários Instagrams com foto, carrossel, Reels e Stories).
 > A IA faz tudo que é comando e código; você faz só o que é tela da Meta e login.
 > É o mesmo desenho que usamos em produção, sem nenhum dado nosso.
 
@@ -164,3 +165,109 @@ A API do Instagram não agenda; quem agenda é o seu PC:
 - [ ] `publicados.jsonl` registrou o post.
 - [ ] Tarefa agendada rodou sozinha uma vez.
 - [ ] Nenhum token apareceu no chat, em log ou em commit.
+
+---
+
+## Parte 3: Vários Instagrams com um login só (foto, carrossel, Reels e Stories)
+
+> Peça à IA: *"leia `guias/meta-ads-e-postagem.md` e me guie na Parte 3"*. Serve para quem cuida de vários perfis
+> (suas marcas, unidades, clientes) e quer postar em todos pelo PC, na hora ou por agenda.
+
+### O que você vai ter no fim
+Todos os seus Instagrams ligados com **um login do Facebook**. A IA publica foto, carrossel, Reels e Stories em
+qualquer um deles, à mão ou por uma agenda única para todos os perfis, e registra cada post. Sem serviço pago de
+agendamento.
+
+| Parte | Situação |
+|---|---|
+| Ligar vários perfis com um login (token de Página por perfil) | usado em produção |
+| Foto, carrossel e Reels | usados em produção |
+| Stories de imagem (URL) e de vídeo (enviado do PC) | provado na API real com `--teste` (contêiner aceito e processado); a publicação é a mesma chamada da foto |
+| Hospedagem da imagem no Supabase | opcional, ainda não usado em produção por nós: faça o `--teste` primeiro |
+
+### 3.1 Pré-requisitos (você)
+1. Cada Instagram precisa ser **profissional** (Empresa ou Criador de conteúdo) e **ligado a uma Página do Facebook**.
+   Conferir: no app do Instagram, Editar perfil → Página. Sem Página: crie uma (2 min) e ligue em Configurações da
+   Página → Contas vinculadas → Instagram.
+2. O **seu** Facebook precisa administrar cada uma dessas Páginas. Perfil de outra pessoa (cliente, sócio): ela te dá
+   acesso de administrador à Página, ou o Portfólio empresarial dela compartilha a Página com o seu. Se o acesso vem
+   pelo Portfólio, atribua a Página a você: business.facebook.com → Configurações → Contas → Páginas → a Página →
+   Atribuir pessoas → você, controle total.
+3. O app da Parte 2: faça a **2.2** se ainda não fez (caso de uso do Instagram com login do Facebook e a URL de retorno
+   `http://localhost:8765/retorno`). Um app serve para todos os perfis. Em modo desenvolvimento ele publica nos perfis
+   cujas Páginas o seu Facebook administra, porque você é administrador do app.
+4. Python 3.9+ e ffmpeg (a IA instala).
+
+### 3.2 Ligar todos de uma vez (IA + você, 2 min)
+1. A IA roda `py -I ferramentas/meta/ligar-instagram.py --todos` (Mac/Linux: `python3 -I`).
+2. Abre o login do Facebook. **Clique em "Editar acesso" e marque todas as Páginas e todos os Instagrams.** Se clicar
+   só em "Continuar", o Facebook repete a escolha antiga e os perfis novos não aparecem.
+3. Na tela aparecem só os @ e os IDs. O `.env` recebe, por perfil, `META_IG_TOKEN_<PERFIL>` (token da Página, não
+   expira) e `META_IG_ID_<PERFIL>`, mais a lista `META_IG_PERFIS`. Perfil faltando: a ferramenta diz quais viu e quais
+   Páginas estão sem Instagram ligado; corrija o 3.1 e rode de novo.
+4. Perfil novo depois: `py -I ferramentas/meta/ligar-instagram.py @perfil_novo` (ou `--todos` de novo).
+
+O token de Página cai se você trocar a senha do Facebook, deixar de administrar a Página ou remover o app. Aí é só
+ligar aquele perfil de novo.
+
+### 3.3 Onde a imagem fica (só foto, carrossel e Stories de imagem)
+A Meta busca a imagem num endereço **HTTPS público, em JPG**. Vídeo de Reels e de Stories sobe direto do PC.
+- **A imagem já está numa URL https** (seu site, VPS, CDN): passe a URL em `--midia`.
+- **A imagem está no PC:** use um bucket público grátis do Supabase. A ferramenta sobe a imagem, publica e apaga
+  o arquivo do bucket logo depois. PNG e WEBP viram JPG sozinhos (com ffmpeg).
+  1. supabase.com → New project (plano grátis).
+  2. Storage → New bucket → nome `instagram`, **Public bucket ligado**.
+  3. Project Settings → API Keys → copie a chave secreta (`service_role`, ou a secret key).
+  4. A IA cria no fim do `.env` os campos `IG_SUPABASE_URL=` (o endereço do projeto, `https://<id>.supabase.co`),
+     `IG_SUPABASE_KEY=` e `IG_SUPABASE_BUCKET=instagram`, e abre o arquivo para você colar os valores. A chave
+     nunca vai para o chat.
+
+### 3.4 Publicar (IA)
+```
+py -I ferramentas/meta/publicar-instagram.py perfis
+py -I ferramentas/meta/publicar-instagram.py postar --perfil @perfil_a --tipo foto --midia post.jpg --legenda-arquivo legenda.txt
+py -I ferramentas/meta/publicar-instagram.py postar --perfil @perfil_b --tipo carrossel --midia 1.jpg --midia 2.jpg --midia 3.jpg --legenda "texto"
+py -I ferramentas/meta/publicar-instagram.py postar --perfil @perfil_a --tipo reels --midia video.mp4 --legenda "texto"
+py -I ferramentas/meta/publicar-instagram.py postar --perfil @perfil_c --tipo stories --midia story.jpg
+```
+- `perfis` lista os perfis ligados e quanto cada um já usou do limite de publicações da Meta nas últimas 24 h.
+- **`--teste`** cria tudo na Meta e **não publica** (o contêiner expira sozinho). A primeira vez de cada tipo em cada
+  perfil sempre passa por ele.
+- Formatos: foto e carrossel em 1080×1350 (4:5) ou 1080×1080, JPG; carrossel de 2 a 10 itens, todos na mesma
+  proporção (pode misturar foto e vídeo); Reels e Stories em 1080×1920, vídeo H.264 + AAC; legenda até 2.200
+  caracteres. Stories pela API não leva legenda, figurinha, link nem música.
+- Cada post vai para `estado/instagram/publicados.jsonl` (data, perfil, tipo, link).
+
+Regras que a IA segue:
+1. **O @ do comando é conferido contra o pedido antes de publicar.** Post no perfil errado é o pior erro desta parte.
+2. **Resultado ambíguo nunca se repete sozinho** (a ferramenta sai com código 3): pode ter saído. Confira no app
+   antes de tentar de novo.
+3. Espalhar os posts de um mesmo perfil ao longo do dia; nada de dezenas seguidas.
+4. Texto e arte de cada perfil seguem a marca daquele perfil; a IA nunca copia a legenda de um perfil para outro sem
+   você pedir.
+
+### 3.5 Uma agenda para todos os perfis (IA)
+Um arquivo `agenda.json` (fora do git, por exemplo em `estado/instagram/agenda.json`), com a hora local do PC:
+```json
+[
+  {"quando": "2026-01-15T09:00", "perfil": "@perfil_a", "tipo": "foto", "midias": ["artes/a1.jpg"], "legenda": "texto"},
+  {"quando": "2026-01-15T12:00", "perfil": "@perfil_b", "tipo": "carrossel", "midias": ["artes/b1.jpg", "artes/b2.jpg"], "legenda": "texto"},
+  {"quando": "2026-01-15T18:00", "perfil": "@perfil_a", "tipo": "stories", "midias": ["artes/a-story.jpg"]}
+]
+```
+- `py -I ferramentas/meta/publicar-instagram.py fila estado/instagram/agenda.json` publica tudo que já venceu e
+  ainda não saiu (cada item sai uma vez só; `--teste` simula). Caminho de mídia relativo é relativo à pasta da agenda.
+- **Windows:** uma tarefa no Agendador a cada 15 min. A IA cria com
+  `schtasks /Create /SC MINUTE /MO 15 /TN "Instagram agenda" /TR "<caminho do py.exe> -I <pasta do Maestro>\ferramentas\meta\publicar-instagram.py fila <pasta do Maestro>\estado\instagram\agenda.json"`.
+  **Mac/Linux:** `cron` com `*/15 * * * *`.
+- O PC precisa estar ligado no horário. Para rodar com o PC desligado, a mesma ferramenta e a agenda vão para um
+  servidor (VPS) depois.
+- Falha não pode sumir calada: a IA confere o resumo da última rodada (publicados, erros, ambíguos) e te avisa.
+
+### 3.6 Checklist de pronto
+- [ ] `ligar-instagram.py --todos` mostrou todos os seus @.
+- [ ] `publicar-instagram.py perfis` lista todos, com o limite.
+- [ ] `--teste` passou em foto, carrossel, Reels e Stories em pelo menos um perfil.
+- [ ] Um post real conferido no app (e apagado, se quiser).
+- [ ] A agenda rodou sozinha uma vez e o `publicados.jsonl` registrou.
+- [ ] Nenhum token nem chave apareceu no chat, em log ou em commit.
