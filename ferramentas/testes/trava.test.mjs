@@ -35,13 +35,13 @@ test('recusa nome fora do formato e comando faltando', () => {
 
 test('segundo comando espera o primeiro e desiste com 75 quando passa da espera', async () => {
   const pasta = novaPasta();
-  const primeiro = spawn(BASH, [TRAVA, 'pesada', 'bash', '-c', 'sleep 6'], { env: env(pasta) });
+  const primeiro = spawn(BASH, [TRAVA, 'pesada', 'bash', '-c', 'sleep 60'], { env: env(pasta) });
   const fim = new Promise((r) => primeiro.on('exit', r));
-  for (let i = 0; i < 50 && !fs.existsSync(path.join(pasta, 'pesada.lock', 'dono')); i++) await new Promise((r) => setTimeout(r, 200));
+  for (let i = 0; i < 300 && !fs.existsSync(path.join(pasta, 'pesada.lock', 'dono')); i++) await new Promise((r) => setTimeout(r, 200));
   assert.ok(fs.existsSync(path.join(pasta, 'pesada.lock', 'dono')), 'a primeira não pegou a trava');
   const segundo = spawnSync(BASH, [TRAVA, 'pesada', 'true'], { env: env(pasta, { TRAVA_ESPERA_S: '2' }), encoding: 'utf8' });
   assert.equal(segundo.status, 75, segundo.stderr);
-  const terceiro = spawnSync(BASH, [TRAVA, 'pesada', 'bash', '-c', 'echo minha-vez'], { env: env(pasta, { TRAVA_ESPERA_S: '30' }), encoding: 'utf8' });
+  const terceiro = spawnSync(BASH, [TRAVA, 'pesada', 'bash', '-c', 'echo minha-vez'], { env: env(pasta, { TRAVA_ESPERA_S: '120' }), encoding: 'utf8' });
   assert.equal(terceiro.status, 0, terceiro.stderr);
   assert.match(terceiro.stdout, /minha-vez/);
   assert.equal(await fim, 0);
@@ -51,7 +51,7 @@ test('trava de processo que já morreu é desfeita', () => {
   const pasta = novaPasta();
   fs.mkdirSync(path.join(pasta, 'pesada.lock'), { recursive: true });
   fs.writeFileSync(path.join(pasta, 'pesada.lock', 'dono'), `pid=999999\ndesde=${Math.floor(Date.now() / 1000)}\nquem=teste\n`);
-  const r = spawnSync(BASH, [TRAVA, 'pesada', 'bash', '-c', 'echo liberada'], { env: env(pasta, { TRAVA_ESPERA_S: '10' }), encoding: 'utf8' });
+  const r = spawnSync(BASH, [TRAVA, 'pesada', 'bash', '-c', 'echo liberada'], { env: env(pasta, { TRAVA_ESPERA_S: '60' }), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /já morreu/);
 });

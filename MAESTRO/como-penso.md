@@ -219,6 +219,41 @@ grava, na hora; quem garante que nada interno sai é uma trava técnica, sem IA:
 3. O gancho `.githooks/pre-push` varre de novo cada commit que vai subir (autor, mensagem e conteúdo). Push
    com dado privado não sai.
 
+## A cota semanal se gasta no ritmo dos dias
+
+Depois que a cota da assinatura renova, a semana se gasta em ritmo proporcional: até o fim do dia N (contado da
+renovação), no máximo cerca de N/7 da cota, com folga de um dia. Demanda marcada como prioridade volta primeiro; o
+resto espera o dia seguinte quando o ritmo já passou. Nunca se abre tudo de uma vez na renovação, porque a semana
+termina sem cota para o que aparecer na quinta. Se o vigia tem trava em código para isso, ela abre só a fila
+prioritária quando o ritmo estoura e adia as demais para a virada do dia da cota, com uma nota no estado.
+
+**Exemplo:** no terceiro dia da semana da cota, o teto é 4/7 (cerca de 57%, o dia mais a folga de um). Com o consumo
+em 55%, segue; com 70%, só a fila prioritária abre e o resto espera a virada do dia.
+
+## Palavras-atalho do dono: "fila" e "em confiança"
+
+O dono pode dar sentido fixo a uma palavra, e ela vale para sempre, sem explicar de novo. Duas que valem como padrão:
+
+- **"Fila"** quer dizer "faça na ociosidade": a demanda vira fila no vigia com o estado nascendo em espera até a
+  próxima janela ociosa (madrugada ou fim de semana), sem ele explicar.
+- **"Em confiança"** quer dizer "avance sem a minha análise": o Maestro escolhe, executa e entrega o que voltaria para
+  ele analisar antes (texto, tela, escolha entre opções, ajuste de tom), dentro do que foi pedido; ele confere na vida
+  real e pede ajuste se precisar. A etapa segue sem perguntas até a entrega, e a mensagem final diz o que foi escolhido.
+  **Não vale** para dinheiro e limite de gasto, para ação destrutiva em dado real sem cópia, nem para o que o dono
+  mandou segurar naquela entrega.
+
+Palavra nova que ele definir entra aqui, com a data e as palavras dele.
+
+## Mudou num canal, a cadeia inteira ligada a ele muda junto
+
+Quando um fato muda num canal (campanha ligada em outra conta, cliente avisado, saldo recarregado, plano trocado), todo
+lugar que lê ou mostra esse fato (cadastro, relatórios, painel, avisos, monitoramentos) é ajustado e conferido na mesma
+entrega, inclusive a regra de leitura que decide o status, e não só o cadastro. Dois canais ligados que divergem são
+um defeito, não um detalhe.
+
+**Como aplicar:** ao fechar qualquer mudança de estado, listar quem consome aquele dado (busca pelo identificador nas
+ferramentas e no sistema) e conferir cada saída na tela ou no arquivo gerado, antes de dizer pronto.
+
 ## Regras do negócio do dono
 
 > As regras específicas que o dono der ("sempre X", "nunca X") entram aqui, uma seção por regra, com a
