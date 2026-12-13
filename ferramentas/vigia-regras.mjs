@@ -20,16 +20,27 @@ export function filasDoVigia(filas) {
   return filas.filter((f) => f && typeof f === 'object' && Array.isArray(f.etapas) && f.acompanhamento !== true && f.exemplo !== true);
 }
 
-// "prioridade": true passa na frente (na ordem de priorizadaEm); o resto na ordem de sempre.
-export function ordenarFilas(filas) {
+// Peso da demanda (tamanho de roupa), usado para desempatar a ordem: sem "peso", vale M.
+const PESOS = { PP: 1, P: 2, M: 3, G: 4, XG: 5 };
+export const ehPrioritaria = (f) => f?.prioridade === true || f?.prioridade === 'alta' || (typeof f?.prioridade === 'number' && f.prioridade > 0);
+
+// Prioritárias primeiro (na ordem de priorizadaEm); entre as demais, a que já está em curso antes da nova e,
+// dentro do grupo, a de peso menor. Empate mantém a ordem original.
+export function ordenarFilas(filas, { emCurso = () => false } = {}) {
   const quando = (f) => Date.parse(f?.priorizadaEm ?? '') || 0;
+  const peso = (f) => PESOS[String(f?.peso ?? '').toUpperCase()] ?? PESOS.M;
   return filas
     .map((fila, i) => ({ fila, i }))
     .sort((a, b) => {
-      const pa = a.fila?.prioridade === true ? 0 : 1;
-      const pb = b.fila?.prioridade === true ? 0 : 1;
+      const pa = ehPrioritaria(a.fila) ? 0 : 1;
+      const pb = ehPrioritaria(b.fila) ? 0 : 1;
       if (pa !== pb) return pa - pb;
       if (pa === 0 && quando(a.fila) !== quando(b.fila)) return quando(a.fila) - quando(b.fila);
+      if (pa === 1) {
+        const c = Number(!emCurso(a.fila)) - Number(!emCurso(b.fila));
+        if (c) return c;
+      }
+      if (peso(a.fila) !== peso(b.fila)) return peso(a.fila) - peso(b.fila);
       return a.i - b.i;
     })
     .map(({ fila }) => fila);
@@ -136,4 +147,20 @@ export function decidir(c) {
   if (c.cutucoes >= c.maxCutucoes) return { acao: 'esperando-dono', motivo: 'parada-sem-avancar' };
   if (!c.podeCutucar || !c.temAba) return { acao: 'parada-sem-aba' };
   return { acao: 'cutucar' };
+}
+
+// A espera da etapa (ex.: "fila" para a madrugada) venceu há mais de 1 h e ela não abriu nem tem sessão
+// viva: o Maestro precisa ver, senão a demanda fica parada em silêncio por dias.
+export function ociosidadeSemAbrir(st, { agora = Date.now(), viva = false } = {}) {
+  const emMs = (v) => (typeof v === 'number' ? v : Date.parse(v));
+  const ate = emMs(st?.aguardandoAte);
+  if (!Number.isFinite(ate) || agora - ate <= 60 * 60_000 || viva) return false;
+  if (st.estado !== undefined && st.estado !== 'em-andamento') return false;
+  return !(emMs(st.abertoEm) >= ate);
+}
+
+// Sessão que grava "status" no lugar de "estado": o vigia lê como "estado", para a espera não ser ignorada.
+export function estadoNormalizado(st) {
+  if (st && typeof st === 'object' && !st.estado && [...ESTADOS_DA_SESSAO, 'em-andamento'].includes(st.status)) return { ...st, estado: st.status };
+  return st;
 }

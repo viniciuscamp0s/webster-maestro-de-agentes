@@ -7,7 +7,8 @@
 //
 // REGRAS
 // 1. Fila: <pastaFilas>/<fila>.json. Itens da fila: fila (nome), titulo, etapas (em ordem), e opcionais
-//    prioridade (true passa na frente), orcaProjeto, acompanhamento (true = só agrupa sessões, o vigia
+//    prioridade (true, "alta" ou número passa na frente), peso (PP, P, M, G ou XG: entre as sem prioridade, a em curso
+//    vai antes da nova e a mais leve antes), orcaProjeto, acompanhamento (true = só agrupa sessões, o vigia
 //    ignora) e exemplo (true = arquivo de exemplo, o vigia ignora). Itens da etapa: etapa (nome), projeto
 //    (nome em maestro.config.json) ou pasta, nome (o --name da sessão; padrão <fila>-<etapa>), titulo (da
 //    aba), modelo, esforco, prompt (arquivo em <pastaPrompts>; sem ele a etapa só é retomada), env,
@@ -51,7 +52,7 @@ import {
   tarefasRodando, transcricao, ultimaAtividade,
 } from './sistema.mjs';
 import {
-  abaFechadaPeloDono, caixaDeTexto, cutucoesEfetivas, decidir, etapasAtivas, filasDoVigia, ordenarFilas,
+  abaFechadaPeloDono, caixaDeTexto, cutucoesEfetivas, decidir, etapasAtivas, estadoNormalizado, filasDoVigia, ociosidadeSemAbrir, ordenarFilas,
   resolverEtapa, vigiaPodeGravar,
 } from './vigia-regras.mjs';
 
@@ -100,7 +101,7 @@ const soltarTrava = () => { try { if (lerOu(TRAVA, {}).pid === process.pid) fs.u
 // ---------- estado ----------
 function lerEstado(arquivo) {
   if (!fs.existsSync(arquivo)) return null;
-  try { return lerJson(arquivo); } catch { return { estado: 'ilegivel', arquivo }; }
+  try { return estadoNormalizado(lerJson(arquivo)); } catch { return { estado: 'ilegivel', arquivo }; }
 }
 function gravarEstado(etapa, novo, { forcar = false } = {}) {
   const atual = lerEstado(etapa.arquivoEstado);
@@ -288,7 +289,10 @@ async function rodada() {
   REG = lerOu(REGISTRO, {});
   const ctx = { ab, vivas, procs, abasAgora, abasAntes, arrumadas };
 
-  for (const fila of ordenarFilas(filasDoVigia(lerFilas()))) {
+  const emCurso = (f) => f.etapas.some((e) => {
+    try { return lerEstado(resolverEtapa(f, e, cfg).arquivoEstado)?.estado === 'em-andamento'; } catch { return false; }
+  });
+  for (const fila of ordenarFilas(filasDoVigia(lerFilas()), { emCurso })) {
     let etapas;
     try { etapas = fila.etapas.map((e) => resolverEtapa(fila, e, cfg)); } catch (e) { log('fila-com-erro', { fila: fila.fila, erro: e.message }); continue; }
     const estadoDe = (e) => lerEstado(e.arquivoEstado);
@@ -301,6 +305,13 @@ async function rodada() {
     if (!ativas.length) { nota('fila-concluida', { fila: fila.fila }); continue; }
     for (const e of ativas) {
       try { await cuidar(ctx, fila, e); } catch (err) { log('erro', { fila: fila.fila, etapa: e.etapa, erro: String(err.message).slice(0, 300) }); }
+      try {
+        const st = estadoDe(e);
+        if (ociosidadeSemAbrir(st, { viva: Boolean(sessaoDaEtapa(e, vivas)) })) {
+          const ultimaAcao = [...RESUMO].reverse().find((x) => x.fila === fila.fila && x.etapa === e.etapa)?.acao ?? null;
+          nota('ociosidade-sem-abrir', { fila: fila.fila, etapa: e.etapa, aguardandoAte: st.aguardandoAte, ultimaAcao });
+        }
+      } catch (err) { log('erro', { fila: fila.fila, etapa: e.etapa, erro: String(err.message).slice(0, 300) }); }
     }
   }
   if (!CHECK) {

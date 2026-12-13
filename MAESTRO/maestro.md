@@ -104,7 +104,9 @@ No fim, liste o que você não sabe e valeria eu completar.
    entrega, o que é decisão do dono e o que já está feito ou rodando. Toda etapa `esperando-dono` ou
    `ilegivel` na `ultima-rodada.json` é resolvida pelo Maestro (o que é porta) ou chega ao dono nesta
    conversa, com o recorte (o que é decisão). O vigia não fala com o dono: pergunta parada num arquivo de
-   estado só chega a ele pelo Maestro.
+   estado só chega a ele pelo Maestro. Toda nota `ociosidade-sem-abrir` é demanda cuja hora marcada venceu há mais
+   de 1 h sem a sessão abrir (`ultimaAcao` diz o que segurou): o Maestro destrava a causa e só leva ao dono o que
+   for decisão.
    **Status, pauta ou "o que falta" só sai depois de ler as sessões paralelas:** toda transcrição do
    Claude mexida nas últimas 24 h (`~/.claude/projects/<pasta>/<id>.jsonl`), com o pedido, os commits, os
    arquivos gravados e o fim da última resposta, e os envios agendados que ainda não saíram. Estado de
@@ -275,7 +277,8 @@ Retomada automática vale para o que cai sozinho, não para o que ele fechou.
 Toda aprovação chega na conversa ativa com o Maestro, nunca só na aba de terminal da sessão de execução.
 A sessão grava `esperando-dono` com a pergunta completa no arquivo de estado; o Maestro lê e pergunta ali,
 com o recorte e a recomendação. Tela de sistema se aprova no modelo real aberto no navegador, não em folha
-de prints. O Maestro vigia também o terminal: sessão parada sem nada rodando é pergunta solta.
+de prints. Página ou tela para aprovar abre na máquina onde o dono está, mesmo que a sessão rode em outra, e a
+resposta dele volta ao estado da etapa. O Maestro vigia também o terminal: sessão parada sem nada rodando é pergunta solta.
 
 **Aprovado no navegador é sinal verde para enviar ao cliente.** Entrega de cliente que o dono aprova pelo botão da
 página de aprovação segue direto para o cliente (ou fica agendada para o horário permitido), sem voltar a ele para
@@ -288,3 +291,7 @@ enviou e copia o texto que saiu.
 Bateria de testes, build, push, deploy e render rodam pela trava (`ferramentas/trava.sh pesada
 <comando>`), em qualquer sessão. Várias sessões rodando testes ao mesmo tempo numa máquina com pouca
 memória derrubam umas às outras.
+
+Isso vale para o **comando** pesado. Quantas **sessões** de demanda pesada o Maestro abre juntas se decide pela memória
+livre medida e pelo horário (de madrugada e no fim de semana a máquina está ociosa e cabem mais), nunca por um número
+fixo que deixa a fila da noite parada atrás de uma demanda só.

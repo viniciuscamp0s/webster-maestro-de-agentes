@@ -219,10 +219,13 @@ grava, na hora; quem garante que nada interno sai é uma trava técnica, sem IA:
 3. O gancho `.githooks/pre-push` varre de novo cada commit que vai subir (autor, mensagem e conteúdo). Push
    com dado privado não sai.
 
+O que foi feito sob medida para um cliente (código e inteligência montados para o caso dele) é dele e não entra na versão
+compartilhada, mesmo que a peça pareça servir a outros.
+
 ## A cota semanal se gasta no ritmo dos dias
 
 Depois que a cota da assinatura renova, a semana se gasta em ritmo proporcional: até o fim do dia N (contado da
-renovação), no máximo cerca de N/7 da cota, com folga de um dia. Demanda marcada como prioridade volta primeiro; o
+renovação), no máximo cerca de N/7 da cota, com folga de um dia (e, faltando mais de um dia para renovar, nunca acima de 85%). Demanda marcada como prioridade volta primeiro; o
 resto espera o dia seguinte quando o ritmo já passou. Nunca se abre tudo de uma vez na renovação, porque a semana
 termina sem cota para o que aparecer na quinta. Se o vigia tem trava em código para isso, ela abre só a fila
 prioritária quando o ritmo estoura e adia as demais para a virada do dia da cota, com uma nota no estado.
@@ -253,6 +256,26 @@ um defeito, não um detalhe.
 
 **Como aplicar:** ao fechar qualquer mudança de estado, listar quem consome aquele dado (busca pelo identificador nas
 ferramentas e no sistema) e conferir cada saída na tela ou no arquivo gerado, antes de dizer pronto.
+
+## O que se aprende no trabalho à mão entra na automação que faz o mesmo
+
+Quando um ajuste feito à mão numa entrega serve a qualquer caso parecido, ele não fica só naquela entrega: a regra entra
+na casa dela (régua, skill, modelo) e também na automação, no agente ou no produto que produz o mesmo tipo de entrega,
+na mesma leva ou como demanda aberta na hora. O caminho inverso vale igual: quem faz à mão segue as regras que a
+automação já tem. Exemplo: um enquadramento de vídeo corrigido hoje vira regra do editor automático, não só daquele vídeo.
+
+## Conteúdo que divulga um produto diz o que é, mostra e usa dado real
+
+Vídeo, post ou página que divulga uma ferramenta ou serviço deixa claro em segundos o que é oferecido, para que serve e
+como ajuda quem vê (ao menos um exemplo concreto de "você pede X e ela faz Y"), com a tela real quando há tela e com
+número medido quando há número. Nada de roteiro de mistério, de confissão negativa sobre o próprio produto nem de nome
+interno que o público não conhece. O teste é o leigo: alguém de fora entende e quer?
+
+## E-mail da empresa sai do e-mail da empresa
+
+Nota fiscal, cobrança, contrato, documento e todo e-mail a cliente ou fornecedor sai da conta institucional, nunca da
+pessoal do dono. Conector ou ferramenta ligada à conta pessoal serve para ler e para mandar coisa ao próprio dono;
+exceção só a que ele definir, e escrita aqui.
 
 ## Regras do negócio do dono
 

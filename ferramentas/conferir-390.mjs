@@ -1,6 +1,7 @@
 // CONFERÊNCIA DE TELA A 390 PX — sem IA e sem dependência. Dirige o Microsoft Edge (ou o Chrome) pelo Chrome DevTools
 // Protocol, com o WebSocket global do Node (24 ou mais), e mede a tela em 4 rodadas: 390 e 1440 de largura, claro e escuro.
 // Acusa rolagem horizontal, texto cortado, alvo de toque abaixo de 44 px (só no celular) e número partido em duas linhas.
+// Avisa também: campo com fonte pequena no celular, recurso que não carregou e erro de JavaScript na carga.
 // Uso: node ferramentas/conferir-390.mjs <url> [--login <urlDoLogin> --email <email> --senha-env <VARIAVEL>]
 //        [--cookie nome=valor]... [--saida <pasta>] [--espera <ms>] [--navegador <exe>]
 // Saída: <saida>/relatorio.json, um PNG por rodada e um resumo no terminal. Exit 0 sem achado, 1 com achado, 2 erro.
@@ -134,9 +135,19 @@ function medirNaPagina(larg) {
       if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 4) numeros.push({ seletor: sel(pai), trecho: trecho.slice(0, 40), linhas: new Set(tops.map((t) => Math.round(t / 4))).size });
     }
   }
+  // campo com fonte abaixo de 16 px: o iPhone dá zoom ao tocar. Ideia das checagens do unprompted v4
+  // (mocasus/unprompted, MIT), reescrita aqui, assim como os avisos de recurso que falhou e erro de JavaScript.
+  const camposPequenos = [];
+  const tiposIgnorados = new Set(['hidden', 'checkbox', 'radio', 'range', 'color', 'file', 'submit', 'button', 'image', 'reset']);
+  for (const el of document.querySelectorAll('input, textarea, select')) {
+    const estilo = getComputedStyle(el);
+    if (!el.getClientRects().length || estilo.visibility === 'hidden' || (el.tagName === 'INPUT' && tiposIgnorados.has(el.type))) continue;
+    const tamanho = parseFloat(estilo.fontSize);
+    if (tamanho < 16) camposPequenos.push({ seletor: el.id ? `#${el.id}` : el.name ? `${el.tagName.toLowerCase()}[name=${el.name}]` : el.tagName.toLowerCase(), tamanho: Math.round(tamanho * 10) / 10 });
+  }
   return {
     innerWidth: larg, docScrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth,
-    cortados, vazando, alvos, numeros,
+    cortados, vazando, alvos, numeros, camposPequenos,
   };
 }
 
@@ -160,6 +171,12 @@ export function achados(medicao, { largura }) {
     limitar('alvo-pequeno', pequenos, (a) => `alvo de ${a.largura}x${a.altura} px (mínimo 44): ${a.texto}`, (a) => a.seletor);
   }
   limitar('numero-partido', medicao.numeros ?? [], (n) => `número em ${n.linhas} linhas: ${n.trecho}`, (n) => n.seletor);
+  const avisar = (tipo, itens, detalhe, onde) => {
+    for (const it of itens.slice(0, LIMITE_POR_TIPO)) lista.push({ tipo, gravidade: 'aviso', detalhe: detalhe(it), onde: onde(it), total: itens.length });
+  };
+  if (largura <= 600) avisar('campo-fonte-pequena', medicao.camposPequenos ?? [], (c) => `campo com fonte de ${c.tamanho} px; abaixo de 16 o iPhone dá zoom ao tocar`, (c) => c.seletor);
+  avisar('recurso-falhou', medicao.recursosFalhos ?? [], (r) => `recurso que não carregou (${r.motivo}): ${r.url}`, (r) => r.tipo);
+  avisar('erro-javascript', medicao.errosJs ?? [], (m) => `erro de JavaScript não tratado: ${m}`, () => 'console');
   return lista;
 }
 
@@ -285,13 +302,39 @@ export async function conferir({ url, login = null, email = null, senhaEnv = nul
       if (!senha) throw new Error(`a variável de ambiente ${senhaEnv} está vazia ou não existe`);
       await entrar(cdp, { login, email, senha });
     }
+    await cdp.enviar('Runtime.enable');
+    let recursos = [];
+    let erros = [];
+    const requisicoes = new Map();
+    const registrarRecurso = (u, motivo, tipo) => {
+      if (!u || u.startsWith('data:') || u.startsWith('blob:')) return;
+      let limpa;
+      try { limpa = semSegredo(u).slice(0, 120); } catch { return; }
+      if (!recursos.some((x) => x.url === limpa)) recursos.push({ url: limpa, motivo, tipo: (tipo ?? 'outro').toLowerCase() });
+    };
+    cdp.ouvintes.push(({ method, params }) => {
+      if (method === 'Network.requestWillBeSent') requisicoes.set(params.requestId, { url: params.request.url, tipo: params.type });
+      else if (method === 'Network.responseReceived' && params.response.status >= 400) {
+        registrarRecurso(params.response.url, `status ${params.response.status}`, params.type);
+      } else if (method === 'Network.loadingFailed' && !params.canceled) {
+        const req = requisicoes.get(params.requestId);
+        registrarRecurso(req?.url, params.blockedReason ?? params.errorText, req?.tipo);
+      } else if (method === 'Runtime.exceptionThrown') {
+        const mensagem = String(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text).split(/\r?\n/, 1)[0].slice(0, 160);
+        if (!erros.includes(mensagem)) erros.push(mensagem);
+      }
+    });
     const rodadas = [];
     for (const r of RODADAS) {
       for (const tema of TEMAS) {
         await cdp.enviar('Emulation.setDeviceMetricsOverride', { width: r.largura, height: r.altura, deviceScaleFactor: r.fator, mobile: r.mobile });
         await cdp.enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: tema === 'claro' ? 'light' : 'dark' }] });
+        recursos = [];
+        erros = [];
         await navegar(cdp, url, espera);
         const medicao = await cdp.avaliar(`(${medirNaPagina.toString()})(${r.largura})`);
+        medicao.recursosFalhos = [...recursos];
+        medicao.errosJs = [...erros];
         const png = (await cdp.enviar('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data;
         const arquivo = path.join(pasta, `${r.largura}-${tema}.png`);
         fs.writeFileSync(arquivo, Buffer.from(png, 'base64'));

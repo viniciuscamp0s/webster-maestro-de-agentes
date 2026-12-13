@@ -26,6 +26,12 @@ final aprovada.
 no texto: emoji é a marca de texto feito por IA sem cuidado. Destaque se faz com tipografia, cor, ícone
 desenhado ou forma. Exemplo: uma arte de vaga com "Faça parte da equipe 🏆" reprova; sem o troféu, passa.
 
+**Foto que contradiz o texto ou mostra risco.** Toda frase casa com o que a imagem mostra ("obra entregue" só em foto da
+obra pronta), e pessoa em situação de risco só aparece com o equipamento de segurança; na dúvida, a foto fica de fora.
+
+**Recorte malfeito.** Pessoa recortada sem falha na borda (cabelo inclusive), sem parte do corpo decepada e nunca com o
+rosto pela metade; o fundo tem textura, e a informação de ação (endereço, contato, chamada) tem destaque.
+
 ## Reprova por acomodação
 
 **Diagnóstico raso.** Apontar o sintoma sem ir na causa. Detector de problema não é solução.

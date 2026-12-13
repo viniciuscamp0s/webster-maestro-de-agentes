@@ -3,8 +3,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import {
   abaFechadaPeloDono, caixaDeTexto, cutucoesEfetivas, decidir, etapasAtivas, filasDoVigia, ordenarFilas,
-  resolverEtapa, vigiaPodeGravar,
+  estadoNormalizado, ociosidadeSemAbrir, resolverEtapa, vigiaPodeGravar,
 } from '../vigia-regras.mjs';
+import { achados } from '../conferir-390.mjs';
 
 const MIN = 60_000;
 const agora = Date.now();
@@ -132,3 +133,30 @@ test('caixa de texto do Claude Code lida da tela', () => {
   assert.equal(caixaDeTexto(['saida', regua, '❯ rascunho do dono', '  continua', regua]), 'rascunho do dono continua');
   assert.equal(caixaDeTexto(['sem caixa']), null);
 });
+
+test('ordem: prioritária, depois em curso, depois a mais leve', () => {
+  const filas = ordenarFilas([
+    { fila: 'nova-g', peso: 'G' }, { fila: 'nova-p', peso: 'P' }, { fila: 'curso', peso: 'XG' }, { fila: 'alta', prioridade: 'alta' },
+  ], { emCurso: (f) => f.fila === 'curso' });
+  assert.deepEqual(filas.map((f) => f.fila), ['alta', 'curso', 'nova-p', 'nova-g']);
+});
+
+test('espera vencida que não abriu aparece para o Maestro', () => {
+  const ate = new Date(agora - 2 * 60 * MIN).toISOString();
+  assert.equal(ociosidadeSemAbrir({ aguardandoAte: ate }, { agora }), true);
+  assert.equal(ociosidadeSemAbrir({ aguardandoAte: ate }, { agora, viva: true }), false);
+  assert.equal(ociosidadeSemAbrir({ aguardandoAte: ate, estado: 'esperando-dono' }, { agora }), false);
+  assert.equal(ociosidadeSemAbrir({ aguardandoAte: ate, abertoEm: agora - MIN }, { agora }), false);
+});
+
+test('"status" no lugar de "estado" é lido como estado', () => {
+  assert.equal(estadoNormalizado({ status: 'fechada' }).estado, 'fechada');
+  assert.equal(estadoNormalizado({ status: 'qualquer' }).estado, undefined);
+  assert.equal(estadoNormalizado({ estado: 'em-andamento', status: 'fechada' }).estado, 'em-andamento');
+});
+
+test('campo com fonte pequena, recurso que falhou e erro de JavaScript viram aviso', () => {
+  const lista = achados({ innerWidth: 390, camposPequenos: [{ seletor: '#a', tamanho: 14 }], recursosFalhos: [{ url: 'x', motivo: 'status 404', tipo: 'image' }], errosJs: ['Error: y'] }, { largura: 390 });
+  assert.deepEqual(lista.map((a) => [a.tipo, a.gravidade]), [['campo-fonte-pequena', 'aviso'], ['recurso-falhou', 'aviso'], ['erro-javascript', 'aviso']]);
+});
+

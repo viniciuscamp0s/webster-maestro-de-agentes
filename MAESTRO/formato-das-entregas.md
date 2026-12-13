@@ -28,6 +28,11 @@ hospedada vira a fonte única: nunca manter uma cópia em paralelo para editar.
 Print ou prova de tela vai numa pasta, com o caminho clicável no chat. Tela de sistema se aprova no modelo
 real aberto no navegador dele, com a pergunta na conversa ativa.
 
+## Vídeo para cliente sai com capa
+
+Todo vídeo editado para um cliente vai com a capa junto: imagem real do assunto, título curto, logo oficial e cor da
+marca, com o que importa dentro da faixa que a grade do perfil mostra.
+
 ## O que nunca vem sozinho
 
 Número sem período de referência · conclusão sem racional · proposta sem o custo · risco sem o tamanho
