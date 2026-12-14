@@ -258,6 +258,11 @@ Etapa nenhuma ganha uma segunda sessão na pasta onde já roda um Claude vivo. O
 pelo `--name` e, sem ele, por qualquer Claude vivo com a mesma pasta de trabalho: adota essa sessão e não
 abre outra. Duas sessões mexendo nos mesmos arquivos se atropelam.
 
+**A sessão da pasta só é adotada se não for de outra etapa.** Quando o nome ou o id dela pertence a outra etapa (de
+qualquer fila, inclusive as que só agrupam sessões), o vigia não a assume, não digita nela e espera a pasta liberar.
+Do mesmo jeito, nunca retoma uma conversa que já está viva, e um estado que aponta a conversa de outra etapa vira
+abertura do zero. Sem isso, a etapa toma a sessão da vizinha e a entrega dela some.
+
 ## Etapa que não depende da outra nunca espera na fila
 
 Etapa que não usa o resultado da anterior roda ao mesmo tempo que ela. Ao montar a fila, o Maestro marca

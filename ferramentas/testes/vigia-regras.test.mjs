@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import {
   abaFechadaPeloDono, caixaDeTexto, cutucoesEfetivas, decidir, etapasAtivas, filasDoVigia, ordenarFilas,
-  estadoNormalizado, ociosidadeSemAbrir, resolverEtapa, vigiaPodeGravar,
+  estadoNormalizado, ociosidadeSemAbrir, resolverEtapa, sessaoDeOutraEtapa, vigiaPodeGravar,
 } from '../vigia-regras.mjs';
 import { achados } from '../conferir-390.mjs';
 
@@ -160,3 +160,13 @@ test('campo com fonte pequena, recurso que falhou e erro de JavaScript viram avi
   assert.deepEqual(lista.map((a) => [a.tipo, a.gravidade]), [['campo-fonte-pequena', 'aviso'], ['recurso-falhou', 'aviso'], ['erro-javascript', 'aviso']]);
 });
 
+
+test('sessão de outra etapa não é adotada nem retomada', () => {
+  const atual = { fila: 'a', etapa: 'editor', nome: 'a-editor' };
+  const etapas = [{ ...atual, sessionId: 'do-editor' }, { fila: 'b', etapa: 'envio', nome: 'b-envio', sessionId: 'do-envio' }];
+  assert.equal(sessaoDeOutraEtapa(atual, { name: 'b-envio', sessionId: 'nova' }, etapas), true);
+  assert.equal(sessaoDeOutraEtapa(atual, { sessionId: 'do-envio' }, etapas), true);
+  assert.equal(sessaoDeOutraEtapa(atual, { name: 'a-editor', sessionId: 'do-envio' }, etapas), false);
+  assert.equal(sessaoDeOutraEtapa(atual, { sessionId: 'do-editor' }, etapas), false);
+  assert.equal(sessaoDeOutraEtapa(atual, { name: 'aberta-por-fora', sessionId: 'nova' }, etapas), false);
+});

@@ -20,6 +20,16 @@ export function filasDoVigia(filas) {
   return filas.filter((f) => f && typeof f === 'object' && Array.isArray(f.etapas) && f.acompanhamento !== true && f.exemplo !== true);
 }
 
+// A sessão viva achada (pela pasta ou pelo id gravado) é de OUTRA etapa? Vale o nome dela e, sem ele, o id que o
+// estado de outra etapa guarda. A sessão com o nome desta etapa é sempre desta.
+export function sessaoDeOutraEtapa(atual, sessao, etapas) {
+  if (!atual || !sessao) return false;
+  if (sessao.name && sessao.name === atual.nome) return false;
+  const outras = (etapas ?? []).filter((e) => e && (e.fila !== atual.fila || e.etapa !== atual.etapa));
+  if (sessao.name && outras.some((e) => e.nome === sessao.name)) return true;
+  return Boolean(sessao.sessionId && outras.some((e) => e.sessionId === sessao.sessionId));
+}
+
 // Peso da demanda (tamanho de roupa), usado para desempatar a ordem: sem "peso", vale M.
 const PESOS = { PP: 1, P: 2, M: 3, G: 4, XG: 5 };
 export const ehPrioritaria = (f) => f?.prioridade === true || f?.prioridade === 'alta' || (typeof f?.prioridade === 'number' && f.prioridade > 0);

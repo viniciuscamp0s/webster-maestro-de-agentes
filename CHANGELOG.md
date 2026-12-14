@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14
+
+- `ferramentas/vigia.mjs`: o vigia não adota, não cutuca e não retoma a sessão de outra etapa (pela pasta ou pelo id),
+  não retoma conversa que já está viva e lê o estado das dependências onde cada etapa o grava.
+- `MAESTRO/como-penso.md`: coleção divulgada em vídeo tem a lista na legenda; gravação própria combina com o texto e
+  só se repete quando falta material novo.
+
 ## 2026-12-13
 
 - `MAESTRO/como-penso.md`: aprendizado feito à mão entra também na automação que faz o mesmo; conteúdo que divulga

@@ -53,7 +53,7 @@ import {
 } from './sistema.mjs';
 import {
   abaFechadaPeloDono, caixaDeTexto, cutucoesEfetivas, decidir, etapasAtivas, estadoNormalizado, filasDoVigia, ociosidadeSemAbrir, ordenarFilas,
-  resolverEtapa, vigiaPodeGravar,
+  resolverEtapa, vigiaPodeGravar, sessaoDeOutraEtapa
 } from './vigia-regras.mjs';
 
 const args = process.argv.slice(2);
@@ -74,6 +74,10 @@ const ARRUMADAS = path.join(cfg.pastaEstado, 'arrumadas.json');
 const REGISTRO = path.join(cfg.pastaEstado, 'sessoes.json');
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Toda etapa de toda fila (inclusive a de acompanhamento, que o vigia não abre): é onde se vê de quem é uma
+// sessão e onde mora o arquivo de estado de uma dependência.
+let ETAPAS_CONHECIDAS = [];
+const etapasComEstado = () => ETAPAS_CONHECIDAS.map((e) => ({ ...e, sessionId: lerEstado(e.arquivoEstado)?.sessionId }));
 let REG = {}; // fila/etapa -> { aba, sessionId, abaVistaEm }
 const RESUMO = [];
 function log(acao, dados = {}) {
@@ -124,7 +128,19 @@ function promptRetomada(fila, etapa) {
 
 // ---------- ações ----------
 async function abrirOuRetomar(ab, fila, etapa, st, t, respostas, acao) {
-  const resume = acao === 'retomar' ? t.sessionId : null;
+  let resume = acao === 'retomar' ? t.sessionId : null;
+  if (resume) {
+    const atual = { fila: fila.fila, etapa: etapa.etapa, nome: etapa.nome };
+    const viva = sessoesVivas(listarProcessos(cfg.pastaEstado)).find((v) => v.sessao?.sessionId === resume);
+    if (viva) return log('sessao-a-retomar-ja-viva', { ...atual, sessionId: resume, pid: viva.pid });
+    if (sessaoDeOutraEtapa(atual, { sessionId: resume }, etapasComEstado())) {
+      // o estado aponta a conversa de outra etapa: abre do zero, com o prompt desta
+      log('sessao-a-retomar-de-outra-etapa', { ...atual, sessionId: resume });
+      resume = null;
+      t = null;
+      st = st ? { ...st, sessionId: null } : st;
+    }
+  }
   const arquivoPrompt = resume ? promptRetomada(fila, etapa) : etapa.prompt;
   if (!CHECK || !resume) lerPrompt(arquivoPrompt); // valida antes de abrir
   const base = { fila: fila.fila, etapa: etapa.etapa, nome: etapa.nome };
@@ -192,7 +208,12 @@ async function cuidar(ctx, fila, etapa) {
   const { ab, vivas, procs, abasAgora, abasAntes, arrumadas } = ctx;
   const agora = Date.now();
   const st = lerEstado(etapa.arquivoEstado);
-  const viva = sessaoDaEtapa(etapa, vivas);
+  let viva = sessaoDaEtapa(etapa, vivas);
+  if (viva && sessaoDeOutraEtapa({ fila: fila.fila, etapa: etapa.etapa, nome: etapa.nome }, viva.sessao, etapasComEstado())) {
+    // o Claude vivo na pasta é de outra etapa: não adota, não digita nele e não abre um segundo ali
+    if (st?.estado !== 'fechada') return log('pasta-ocupada-por-outra-etapa', { fila: fila.fila, etapa: etapa.etapa, nome: etapa.nome, pid: viva.pid, nomeSessao: viva.sessao?.name ?? null });
+    viva = null;
+  }
   const chave = `${fila.fila}/${etapa.etapa}`;
   const reg = (REG[chave] ??= {});
   const sid = viva?.sessao?.sessionId ?? st?.sessionId ?? reg.sessionId ?? null;
@@ -217,7 +238,8 @@ async function cuidar(ctx, fila, etapa) {
   if (cutucoes === 0 && (st?.cutucoes ?? 0) > 0) gravarEstado(etapa, { cutucoes: 0 });
 
   const dependenciaPendente = (etapa.dependeDe ?? []).map((d) => {
-    const outro = lerEstado(path.join(cfg.pastaEstado, String(d.fila).replace(/[^A-Za-z0-9._-]/g, ''), `${String(d.etapa).replace(/[^A-Za-z0-9._-]/g, '')}.json`));
+    const conhecida = ETAPAS_CONHECIDAS.find((e) => e.fila === d.fila && e.etapa === d.etapa);
+    const outro = lerEstado(conhecida?.arquivoEstado ?? path.join(cfg.pastaEstado, String(d.fila).replace(/[^A-Za-z0-9._-]/g, ''), `${String(d.etapa).replace(/[^A-Za-z0-9._-]/g, '')}.json`));
     return outro?.estado === 'fechada' ? null : `${d.fila}/${d.etapa}`;
   }).find(Boolean) ?? null;
 
@@ -292,7 +314,11 @@ async function rodada() {
   const emCurso = (f) => f.etapas.some((e) => {
     try { return lerEstado(resolverEtapa(f, e, cfg).arquivoEstado)?.estado === 'em-andamento'; } catch { return false; }
   });
-  for (const fila of ordenarFilas(filasDoVigia(lerFilas()), { emCurso })) {
+  const todasFilas = lerFilas();
+  ETAPAS_CONHECIDAS = todasFilas.flatMap((f) => (Array.isArray(f?.etapas) && f.exemplo !== true ? f.etapas : []).flatMap((e) => {
+    try { const r = resolverEtapa(f, e, cfg); return [{ fila: f.fila, etapa: r.etapa, nome: r.nome, arquivoEstado: r.arquivoEstado }]; } catch { return []; }
+  }));
+  for (const fila of ordenarFilas(filasDoVigia(todasFilas), { emCurso })) {
     let etapas;
     try { etapas = fila.etapas.map((e) => resolverEtapa(fila, e, cfg)); } catch (e) { log('fila-com-erro', { fila: fila.fila, erro: e.message }); continue; }
     const estadoDe = (e) => lerEstado(e.arquivoEstado);

@@ -271,6 +271,15 @@ como ajuda quem vê (ao menos um exemplo concreto de "você pede X e ela faz Y")
 número medido quando há número. Nada de roteiro de mistério, de confissão negativa sobre o próprio produto nem de nome
 interno que o público não conhece. O teste é o leigo: alguém de fora entende e quer?
 
+Quando o que se divulga é uma coleção de vários itens, o que se fala no vídeo é o que ela faz, como qualquer
+ferramenta; a lista item por item, com a nota pública de cada um, vai na legenda.
+
+## Material próprio em vídeo combina com o texto, e o novo vem primeiro
+
+O trecho de gravação própria que entra num vídeo combina com o que o texto diz: momento pessoal ou de outro tom não
+vira imagem de fundo de uma frase só para preencher. Trecho já publicado só se repete quando falta material novo, e o
+acervo se garimpa com frequência antes de repetir.
+
 ## E-mail da empresa sai do e-mail da empresa
 
 Nota fiscal, cobrança, contrato, documento e todo e-mail a cliente ou fornecedor sai da conta institucional, nunca da
