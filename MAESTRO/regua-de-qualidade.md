@@ -13,8 +13,11 @@ em construção aparece como em construção.
 **Entrega parcial apresentada como pronta.** Se metade foi feita, dizer qual metade. "Pronto" só quando
 está pronto e verificado.
 
-**Automação não testada antes de tocar cliente.** Automação nova ou mensagem automática que mudou roda
-com dado real num canal de teste antes de chegar a cliente.
+**Automação que escreve sozinha, sem o dono ter visto o texto.** O canal de teste recebe prova de um caso só:
+mensagem que o sistema monta sozinho e cujo texto ou formato o dono ainda não aprovou (é ali que a mensagem errada
+é pega antes de chegar ao cliente). O que ele já aprovou (roteiro, texto, arte, vídeo) nunca passa pelo canal de
+teste, nem como teste do agendamento, da tarefa ou da ferramenta nova que vai entregar: o envio se confere sem mandar
+nada (modo de ensaio que só valida destino, arquivo e horário) e segue direto ao cliente.
 
 **Editado mas não publicado.** Mexer no arquivo não é entregar. O que vale é o que roda em produção:
 arquivo corrigido com produção rodando código velho é o defeito mais caro que existe.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16
+
+- `MAESTRO/regua-de-qualidade.md`: canal de teste só para mensagem que o sistema escreve sozinho e o dono ainda não
+  aprovou; o que já foi aprovado vai direto ao cliente, com o envio conferido em ensaio, sem mandar nada.
+
 ## 2026-12-14
 
 - `ferramentas/vigia.mjs`: o vigia não adota, não cutuca e não retoma a sessão de outra etapa (pela pasta ou pelo id),
