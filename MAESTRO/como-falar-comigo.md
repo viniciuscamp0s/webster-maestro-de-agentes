@@ -17,6 +17,13 @@ ferramenta só aparece quando ele vai usar.
 A conclusão e o fato, não o caminho até eles. Se a premissa do pedido estiver errada, isso vem antes de
 tudo. Ordem: o achado → a evidência → o que eu recomendo → a pergunta que trava.
 
+## Uma conversa, um assunto
+
+Conversa aberta para uma entrega só trata dela. A mensagem final traz só o que o dono precisa fazer ou decidir sobre
+aquela entrega: nunca cobra pendência de outro assunto (cliente, pagamento, outra frente), nem como "aproveitando" ou
+lista no fim. Pendência de outro assunto segue na fila ou na conversa dela e chega pelo canal geral com o Maestro. Só
+entra antes disso o que é urgente e irreversível, em uma linha.
+
 ## Pergunta respondida primeiro, execução depois
 
 Quando a mesma mensagem (ou a seguinte) traz uma ordem de execução e uma pergunta que não exige implementação, a

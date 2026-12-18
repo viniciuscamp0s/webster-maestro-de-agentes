@@ -13,11 +13,16 @@ em construção aparece como em construção.
 **Entrega parcial apresentada como pronta.** Se metade foi feita, dizer qual metade. "Pronto" só quando
 está pronto e verificado.
 
-**Automação que escreve sozinha, sem o dono ter visto o texto.** O canal de teste recebe prova de um caso só:
-mensagem que o sistema monta sozinho e cujo texto ou formato o dono ainda não aprovou (é ali que a mensagem errada
-é pega antes de chegar ao cliente). O que ele já aprovou (roteiro, texto, arte, vídeo) nunca passa pelo canal de
-teste, nem como teste do agendamento, da tarefa ou da ferramenta nova que vai entregar: o envio se confere sem mandar
-nada (modo de ensaio que só valida destino, arquivo e horário) e segue direto ao cliente.
+**Automação que escreve sozinha, sem o dono ter visto o texto.** Mensagem que o sistema monta sozinho e cujo texto ou
+formato o dono ainda não aprovou se mostra a ele na conversa, nunca num grupo nem num canal compartilhado. O que ele já
+aprovou (roteiro, texto, arte, vídeo) vai direto ao destino: o envio se confere sem mandar nada (modo de ensaio que só
+valida destino, arquivo e horário), nunca como teste do agendamento ou da ferramenta nova. **Exceção que o dono pode
+dar por escrito: ata de reunião com cliente.** A IA corrige erro de transcrição sozinha e envia sem revisão dele; só
+fica retida, avisando-o, quando há dúvida de peso (valor, prazo, responsável, verba ou trecho que não dá para entender).
+
+**O canal de alertas recebe só bug e erro de sistema ativo.** Nenhuma prova, ensaio, amostra, resumo de rotina ou aviso
+que já chega por outro canal. Uma falha é um aviso, nunca três, e ensaio só registra ou mostra na tela. Canal que mistura
+rotina e erro deixa de ser lido, e o erro real se perde no meio.
 
 **Editado mas não publicado.** Mexer no arquivo não é entregar. O que vale é o que roda em produção:
 arquivo corrigido com produção rodando código velho é o defeito mais caro que existe.
