@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18
+
+- `MAESTRO/como-falar-comigo.md`: uma conversa, um assunto; a mensagem final de uma entrega nunca cobra pendência de outro assunto.
+- `MAESTRO/maestro.md`: pergunta de etapa parada chega ao dono no canal geral ou numa conversa do mesmo assunto, nunca numa aberta para outra entrega.
+- `MAESTRO/regua-de-qualidade.md`: texto automático ainda não aprovado se mostra ao dono na conversa, nunca num grupo; ata de reunião com cliente pode sair sem revisão (exceção por escrito); o canal de alertas recebe só bug e erro.
+
 ## 2026-12-16
 
 - `MAESTRO/regua-de-qualidade.md`: canal de teste só para mensagem que o sistema escreve sozinho e o dono ainda não

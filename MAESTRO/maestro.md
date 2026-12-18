@@ -102,8 +102,9 @@ No fim, liste o que você não sabe e valeria eu completar.
 1. **Enquadra.** Lê o "Estado atual" do `DIARIO.md`, confere o que já está em andamento (abas do Orca,
    processos na máquina, `estado/ultima-rodada.json` do vigia) e separa o pedido em três partes: o que é
    entrega, o que é decisão do dono e o que já está feito ou rodando. Toda etapa `esperando-dono` ou
-   `ilegivel` na `ultima-rodada.json` é resolvida pelo Maestro (o que é porta) ou chega ao dono nesta
-   conversa, com o recorte (o que é decisão). O vigia não fala com o dono: pergunta parada num arquivo de
+   `ilegivel` na `ultima-rodada.json` é resolvida pelo Maestro (o que é porta) ou chega ao dono, com o
+   recorte (o que é decisão), no canal geral com o Maestro ou numa conversa sobre aquele assunto, nunca numa conversa
+   aberta para outra entrega (`como-falar-comigo.md`, "Uma conversa, um assunto"). O vigia não fala com o dono: pergunta parada num arquivo de
    estado só chega a ele pelo Maestro. Toda nota `ociosidade-sem-abrir` é demanda cuja hora marcada venceu há mais
    de 1 h sem a sessão abrir (`ultimaAcao` diz o que segurou): o Maestro destrava a causa e só leva ao dono o que
    for decisão.
